@@ -19,13 +19,17 @@
         </div>
     </header>
 
+    <!-- Kopfleiste: nach der Startseite immer sichtbar (sticky); Inhalte aus data/profile.js -->
+    <div class="topbar" id="topbar">
+        <div class="topbar-inner" id="topbarInner"></div>
+    </div>
+
     <main class="main">
-        <!-- Über mich: Profiltext, Kontakt, Skills -->
+        <!-- Über mich: Profiltext + Skills -->
         <section class="section-first" id="ueber-mich" aria-labelledby="ueberMichTitle">
             <p class="eyebrow">Über mich</p>
             <h2 class="section-title" id="ueberMichTitle">Wer ich bin</h2>
             <div class="intro" id="profil"></div>
-            <div class="contact-row" id="contact"></div>
 
             <div class="skills" id="kompetenzen" aria-labelledby="kompetenzenTitle">
                 <h3 class="skills-title" id="kompetenzenTitle">Skills</h3>
@@ -33,18 +37,18 @@
             </div>
         </section>
 
-        <!-- Referenzen -->
-        <section class="section" id="referenzen" aria-labelledby="referenzenTitle">
-            <div class="refs-head">
-                <div>
-                    <p class="eyebrow">Projekte</p>
-                    <h2 class="section-title" id="referenzenTitle" tabindex="-1">Referenzen</h2>
-                    <p class="filter-text" id="filterText" aria-live="polite"></p>
+        <!-- Stationen (filtern die Referenzen) -->
+        <section class="section" id="stationen" aria-labelledby="stationenTitle">
+            <p class="eyebrow">Stationen</p>
+            <h2 class="section-title" id="stationenTitle">Werdegang</h2>
+            <p class="section-note">Ein Klick auf eine Station zeigt die zugehörigen Referenzen.</p>
+            <div class="panel">
+                <ul class="station-list" id="stationList"></ul>
+                <div class="panel-foot">
+                    <button type="button" class="text-btn" id="toggleStudents" data-action="toggle-list" aria-expanded="false" aria-controls="studentList"></button>
+                    <ul class="sub-list" id="studentList" hidden></ul>
                 </div>
-                <button type="button" class="btn btn-secondary" id="resetFilters" data-action="reset-filters" hidden>Filter zurücksetzen</button>
             </div>
-            <div class="ref-grid" id="refGrid"></div>
-            <p class="ref-empty" id="refEmpty" hidden>Zu dieser Auswahl gibt es noch keine Referenz.</p>
         </section>
 
         <!-- Zertifikate & Schulungen -->
@@ -63,25 +67,25 @@
             </div>
         </section>
 
-        <!-- Stationen (filtern die Referenzen) -->
-        <section class="section" id="stationen" aria-labelledby="stationenTitle">
-            <p class="eyebrow">Werdegang</p>
-            <h2 class="section-title" id="stationenTitle">Stationen</h2>
-            <p class="section-note">Ein Klick auf eine Station zeigt die zugehörigen Referenzen.</p>
-            <div class="panel">
-                <ul class="station-list" id="stationList"></ul>
-                <div class="panel-foot">
-                    <button type="button" class="text-btn" id="toggleStudents" data-action="toggle-list" aria-expanded="false" aria-controls="studentList"></button>
-                    <ul class="sub-list" id="studentList" hidden></ul>
-                </div>
-            </div>
-        </section>
-
         <!-- Ausbildung -->
         <section class="section" id="ausbildung" aria-labelledby="ausbildungTitle">
             <p class="eyebrow">Studium</p>
             <h2 class="section-title" id="ausbildungTitle">Ausbildung</h2>
             <ul class="panel plain-list" id="educationList"></ul>
+        </section>
+
+        <!-- Referenzen -->
+        <section class="section" id="referenzen" aria-labelledby="referenzenTitle">
+            <div class="refs-head">
+                <div>
+                    <p class="eyebrow">Projekte</p>
+                    <h2 class="section-title" id="referenzenTitle" tabindex="-1">Referenzen</h2>
+                    <p class="filter-text" id="filterText" aria-live="polite"></p>
+                </div>
+                <button type="button" class="btn btn-secondary" id="resetFilters" data-action="reset-filters" hidden>Filter zurücksetzen</button>
+            </div>
+            <div class="ref-grid" id="refGrid"></div>
+            <p class="ref-empty" id="refEmpty" hidden>Zu dieser Auswahl gibt es noch keine Referenz.</p>
         </section>
 
         <!-- Eigene Projekte & Ausgleich -->
@@ -94,6 +98,18 @@
 
         <footer class="footer" id="footer"></footer>
     </main>
+
+    <!-- Modal für Referenz-Details und Kontakt (Inhalt setzt js/app.js) -->
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+        <div class="modal-head">
+            <div>
+                <p class="eyebrow" id="modalEyebrow"></p>
+                <h2 class="modal-title" id="modalTitle"></h2>
+            </div>
+            <button type="button" class="modal-close" data-action="close-modal" aria-label="Schließen"></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </dialog>
 
     <script src="data/profile.js"></script>
     <script src="data/skills.js"></script>

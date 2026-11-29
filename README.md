@@ -5,9 +5,9 @@ Persönliche Portfolio-Website von Christoph Bröxkes – IT Consultant, Economi
 **Live:** https://cbrox94.github.io/meinInternetauftritt/
 
 Statische Seite (HTML, CSS, JavaScript) ohne Build-Schritt, veröffentlicht über GitHub Pages
-vom Branch `main`. Die Startseite zeigt Bild, Name und Rollen; darunter folgen „Über mich“
-mit Kurzbeschreibung und Skills sowie die Projekt-Referenzen. Danach folgen in einer Spalte
-Zertifikate & Schulungen, Stationen, Ausbildung und Eigene Projekte. Ein Klick auf eine Station
+vom Branch `main`. Die Startseite zeigt Bild, Name und Rollen; danach bleibt eine
+Kopfleiste mit Foto und Kontaktlinks oben stehen. In einer Spalte folgen „Über mich“ (Kurzbeschreibung
+und Skills), Werdegang, Zertifikate & Schulungen, Ausbildung, Referenzen und Eigene Projekte. Ein Klick auf eine Station
 oder auf einen Skill in einer Referenzkarte filtert die Referenzen.
 
 **Inhalte selbst pflegen:** siehe [`ANLEITUNG.md`](ANLEITUNG.md) – Aufbau der Seite, neue
