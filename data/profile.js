@@ -7,7 +7,8 @@ const profile = {
     // Startseite: Zeilen unter dem Namen (Reihenfolge = Anzeige)
     roles: ['IT-Consultant', 'Economist', 'Teamplayer'],
     location: 'Frankfurt am Main',
-    heroPhoto: 'ganzkoerper.jpg',   // großes Bild auf der Startseite
+    // Startseite: freigestelltes Ganzkörperbild (transparenter Hintergrund, Original: ganzkoerper.jpg)
+    heroPhoto: 'ganzkoerper-freigestellt.webp',
     photo: 'Portrait.jpg',          // kleines Bild in der Randspalte
     cv: { href: 'CV_BroexkesC.pdf', download: 'CV_Christoph_Broexkes.pdf' },
     contact: {

@@ -95,23 +95,42 @@ test('Daten sind konsistent', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Startseite: Bild links, Infos rechts, Einblend-Effekt', async ({ page }) => {
+test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblend-Effekt', async ({ page, isMobile }) => {
   await openPage(page);
   const hero = page.locator('#start');
   await expect(hero).toBeInViewport();
+  await expect(hero.locator('h1')).toHaveText('Christoph Bröxkes');
   await expect(hero.locator('.hero-roles li')).toHaveText(['IT-Consultant', 'Economist', 'Teamplayer']);
   await expect(hero.locator('.hero-location')).toHaveText('Frankfurt am Main');
+  // Stecknadel-Symbol steht vor dem Ort
+  await expect(hero.locator('.hero-location .pin-icon')).toBeVisible();
+  expect(await hero.locator('.hero-location').evaluate((el) => el.firstElementChild && el.firstElementChild.classList.contains('pin-icon'))).toBe(true);
   await expect(page.locator('body')).toHaveClass(/hero-ready/);
 
-  // Bild steht links neben dem Text
-  const img = await page.locator('.hero-media').boundingBox();
-  const text = await page.locator('.hero-name').boundingBox();
-  expect(img && text && img.x + img.width <= text.x + 1).toBe(true);
-  // Nach dem Effekt ist das Bild vollständig sichtbar
-  await expect.poll(() => page.locator('.hero-photo').evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^(none|inset\(0px\))$/);
+  // Freigestelltes Bild (transparent) ist geladen und nach dem Effekt voll sichtbar
+  const photo = page.locator('.hero-photo');
+  await expect(photo).toHaveAttribute('src', /\.webp$/);
+  await expect.poll(() => photo.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await expect(photo).toBeInViewport();
+
+  // Name normal geschrieben (keine Umwandlung in Kleinbuchstaben)
+  await expect(hero.locator('.hero-name')).toHaveCSS('text-transform', 'none');
+  // Keine Begrüßung, kein Claim, keine Kennzahlen
+  await expect(hero.locator('.hero-hello, .hero-claim, .hero-stats')).toHaveCount(0);
+  await expect(hero).not.toContainText('Hallo, ich bin');
+
+  // Desktop: Name links neben dem Bild; Mobil: Name über dem Bild
+  const img = await photo.boundingBox();
+  const name = await hero.locator('.hero-name').boundingBox();
+  expect(img && name).toBeTruthy();
+  if (isMobile) {
+    expect(name.y + name.height <= img.y + 1).toBe(true);
+  } else {
+    expect(name.x < img.x).toBe(true);
+  }
 
   // Link führt zu „Über mich“
-  await page.locator('.hero-next').click();
+  await hero.locator('.hero-next').click();
   await expect(page.locator('#ueber-mich')).toBeInViewport();
 });
 
@@ -123,40 +142,80 @@ test('Kontakt in der Randspalte als einfache Textlinks', async ({ page }) => {
   await expect(links.nth(1)).toHaveAttribute('href', /^mailto:/);
 });
 
-test('Skills: nach Kategorie gruppiert, sortiert, Balkenlänge aus Scores', async ({ page }) => {
+test('Skills: zuerst nur Kategoriebalken in fester Reihenfolge, Länge aus Score-Summen', async ({ page }) => {
   await openPage(page);
-  const groups = page.locator('#skillGroups .skill-group');
-  await expect(groups).toHaveCount(await page.evaluate(() => Object.keys(categories).length));
+  const cats = page.locator('#skillGroups .skill-cat');
+  await expect(cats.locator('.skill-cat-name')).toHaveText([
+    'Requirements Engineering & Business Analysis',
+    'Projektmanagement & Agile Methoden',
+    'Data & Analytics',
+    'Technische Skills'
+  ]);
+  // Anfangs sind alle Kategorien zugeklappt, keine Einzel-Skills sichtbar
+  await expect(cats.locator('.skill-cat-btn[aria-expanded="false"]')).toHaveCount(4);
+  await expect(page.locator('#skillGroups .skill').first()).toBeHidden();
+
   await page.locator('#skillGroups').scrollIntoViewIfNeeded();
-
   const expected = await page.evaluate(() => {
-    const max = Math.max(...Object.values(skillsData).map((s) => s.score));
-    return Object.keys(categories).map((key) => Object.entries(skillsData)
-      .filter(([, s]) => s.category === key)
-      .sort((a, b) => b[1].score - a[1].score)
-      .map(([id, s]) => ({ id, ratio: s.score / max })));
+    const totals = {};
+    for (const s of Object.values(skillsData)) totals[s.category] = (totals[s.category] || 0) + s.score;
+    const max = Math.max(...Object.values(totals));
+    return Object.keys(categories).map((key) => totals[key] / max);
   });
-  for (let g = 0; g < expected.length; g++) {
-    const shown = await groups.nth(g).locator('.skill').evaluateAll((els) => els.map((el) => el.getAttribute('data-skill')));
-    expect(shown).toEqual(expected[g].map((s) => s.id));
+  for (let i = 0; i < expected.length; i++) {
+    const btn = cats.nth(i).locator('.skill-cat-btn');
+    await expect.poll(async () => {
+      const track = await btn.locator('.skill-track').boundingBox();
+      const fill = await btn.locator('.skill-fill').boundingBox();
+      return track && fill ? fill.width / track.width : 0;
+    }).toBeCloseTo(expected[i], 2);
   }
+});
 
-  // Breite des ersten Balkens entspricht score / maxScore
-  const first = expected[0][0];
-  const skill = page.locator(`.skill[data-skill="${first.id}"]`);
+test('Skills: Klick auf Kategorie klappt ihre Skills sortiert auf und wieder zu', async ({ page }) => {
+  await openPage(page);
+  const key = 'data';
+  const cat = page.locator(`#skillGroups .skill-cat[data-category="${key}"]`);
+  const btn = cat.locator('.skill-cat-btn');
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-expanded', 'true');
+
+  const expected = await page.evaluate((k) => {
+    const max = Math.max(...Object.values(skillsData).map((s) => s.score));
+    return Object.entries(skillsData)
+      .filter(([, s]) => s.category === k)
+      .sort((a, b) => b[1].score - a[1].score)
+      .map(([id, s]) => ({ id, ratio: s.score / max, score: s.score }));
+  }, key);
+  const shown = await cat.locator('.skill').evaluateAll((els) => els.map((el) => el.getAttribute('data-skill')));
+  expect(shown).toEqual(expected.map((s) => s.id));
+  await expect(cat.locator('.skill').first()).toBeVisible();
+
+  // Balkenlänge des ersten Skills = score / höchster Score
+  const skill = cat.locator(`.skill[data-skill="${expected[0].id}"]`);
   await expect.poll(async () => {
     const track = await skill.locator('.skill-track').boundingBox();
     const fill = await skill.locator('.skill-fill').boundingBox();
     return track && fill ? fill.width / track.width : 0;
-  }).toBeCloseTo(first.ratio, 2);
-  await expect(skill.locator('.skill-track')).toHaveAttribute('aria-valuenow', String(await page.evaluate((id) => skillsData[id].score, first.id)));
+  }).toBeCloseTo(expected[0].ratio, 2);
+  await expect(skill.locator('.skill-track')).toHaveAttribute('aria-valuenow', String(expected[0].score));
+
+  // Andere Kategorien bleiben zu; erneuter Klick klappt zu
+  await expect(page.locator('#skillGroups .skill-cat-btn[aria-expanded="true"]')).toHaveCount(1);
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  await expect(cat.locator('.skill').first()).toBeHidden();
 });
 
-test('Diagramm ist nicht mehr mit den Referenzen verknüpft', async ({ page }) => {
+test('Diagramm ist nicht mit den Referenzen verknüpft', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('#skillGroups [data-action]')).toHaveCount(0);
-  await expect(page.locator('#skillGroups button, #skillGroups a')).toHaveCount(0);
+  await expect(page.locator('#skillGroups [data-action]:not([data-action="toggle-category"])')).toHaveCount(0);
+  await expect(page.locator('#skillGroups a')).toHaveCount(0);
   await expect(page.locator('#legend, #chart, #skillCallout')).toHaveCount(0);
+  const before = await shownProjectIds(page);
+  await page.locator('#skillGroups .skill-cat-btn').first().click();
+  expect(await shownProjectIds(page)).toEqual(before);
+  await expect(page.locator('#filterText')).toContainText('Alle Referenzen');
 });
 
 test('Referenz-Leerzustand', async ({ page }) => {
@@ -241,7 +300,9 @@ test('Details einer Referenz auf- und zuklappen', async ({ page }) => {
 
 test('Aufklapplisten und Akkordeons in der Randspalte', async ({ page, isMobile }) => {
   await openPage(page);
-  const groups = ['groupStations', 'groupEducation', 'groupCertificates'];
+  const groups = ['groupStations', 'groupCertificates', 'groupEducation'];
+  // Reihenfolge in der Randspalte: Stationen, Zertifikate, Ausbildung
+  expect(await page.locator('.sidebar .side-group').evaluateAll((els) => els.map((el) => el.id))).toEqual(groups);
   for (const id of groups) {
     const open = await page.locator(`#${id}`).evaluate((el) => /** @type {HTMLDetailsElement} */ (el).open);
     expect(open).toBe(!isMobile);

@@ -48,6 +48,13 @@ function countProjectsForStation(id, s) {
     return visibleProjects({ ...s, station: id }).length;
 }
 
+/** Summe der Scores je Kategorie */
+function categoryTotals() {
+    const totals = Object.fromEntries(Object.keys(categories).map((key) => [key, 0]));
+    Object.values(skillsData).forEach((skill) => { totals[skill.category] += skill.score; });
+    return totals;
+}
+
 /** Skills einer Kategorie, absteigend nach Score */
 function skillsForCategory(key) {
     return Object.entries(skillsData)
@@ -76,21 +83,41 @@ function h(tag, props = {}, ...children) {
 
 const $ = (selector) => document.querySelector(selector);
 
+/** Stecknadel-Symbol als Inline-SVG (statt Emoji: überall gleich dargestellt, in Markenfarbe) */
+function pinIcon() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'pin-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z');
+    svg.append(path);
+    return svg;
+}
+
 // ==========================================================================
 // Statische Bereiche (einmalig beim Laden)
 // ==========================================================================
 
 function renderHero() {
     $('#heroMedia').append(
-        h('img', { class: 'hero-photo', src: profile.heroPhoto, alt: `${profile.name} am Wasser`, width: 1080, height: 1620 })
+        h('img', { class: 'hero-photo', src: profile.heroPhoto, alt: profile.name, width: 377, height: 986, fetchpriority: 'high' })
     );
     $('#heroText').append(
-        h('h1', { class: 'hero-name', text: profile.name }),
+        h('h1', { class: 'hero-name' },
+            // Je Namensteil eine Zeile; Leerzeichen dazwischen, damit Screenreader den Namen korrekt lesen
+            profile.name.split(' ').map((part, i) => [i ? ' ' : null, h('span', { text: part })])
+        ),
         h('ul', { class: 'hero-roles', 'aria-label': 'Profil' },
             profile.roles.map((role) => h('li', { text: role }))
         ),
-        h('p', { class: 'hero-location', text: profile.location }),
-        h('a', { class: 'hero-next', href: '#ueber-mich', text: 'Über mich' })
+        h('p', { class: 'hero-location' }, pinIcon(), profile.location),
+        h('div', { class: 'hero-actions' },
+            h('a', { class: 'hero-btn hero-btn-primary hero-next', href: '#ueber-mich', text: 'Über mich' }),
+            h('a', { class: 'hero-btn', href: `mailto:${profile.contact.email}`, text: 'Kontakt' })
+        )
     );
 
     // Einblend-Effekt: Klasse erst setzen, wenn das Bild geladen ist
@@ -176,40 +203,78 @@ function renderSidebar() {
     )));
 }
 
-/** Skills: je Kategorie eine Liste mit schmalen Balken (Länge relativ zum höchsten Score) */
+/** Skills: zuerst nur die Kategorien als Balken (Summe der Scores relativ zur größten
+    Kategorie); Klick klappt die Skills der Kategorie darunter auf (Länge relativ zum höchsten Score) */
 function renderSkills() {
-    const max = Math.max(...Object.values(skillsData).map((skill) => skill.score));
-    $('#skillGroups').append(...Object.entries(categories).map(([key, cat]) => h('div', { class: 'skill-group', data: { category: key } },
-        h('h4', { class: 'skill-group-title', text: cat.name }),
-        h('ul', { class: 'skill-list' },
-            skillsForCategory(key).map(([id, skill]) => h('li', { class: 'skill', data: { skill: id } },
-                h('span', { class: 'skill-name', text: skill.label || skill.name }),
-                h('span', {
-                    class: 'skill-track', role: 'meter', 'aria-label': skill.name,
-                    'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': skill.score
+    const totals = categoryTotals();
+    const maxTotal = Math.max(...Object.values(totals));
+    const maxScore = Math.max(...Object.values(skillsData).map((skill) => skill.score));
+    const bar = (width, color, cls) => h('span', { class: `skill-track ${cls}`, 'aria-hidden': 'true' },
+        h('span', { class: 'skill-fill', style: `background: ${color}`, data: { width } })
+    );
+
+    $('#skillGroups').append(...Object.entries(categories).map(([key, cat]) => {
+        const skills = skillsForCategory(key);
+        const listId = `skills-${key}`;
+        return h('div', { class: 'skill-cat', data: { category: key } },
+            h('h4', { class: 'skill-cat-head' },
+                h('button', {
+                    type: 'button', class: 'skill-cat-btn', 'aria-expanded': 'false', 'aria-controls': listId,
+                    data: { action: 'toggle-category', category: key }
                 },
-                    h('span', { class: 'skill-fill', style: `background: ${cat.color}`, data: { width: (skill.score / max) * 100 } })
+                    h('span', { class: 'skill-cat-name', text: cat.name }),
+                    h('span', { class: 'skill-cat-count', text: skills.length === 1 ? '1 Skill' : `${skills.length} Skills` }),
+                    bar((totals[key] / maxTotal) * 100, cat.color, 'skill-track-cat')
                 )
-            ))
-        )
-    )));
+            ),
+            h('ul', { class: 'skill-list', id: listId, hidden: true },
+                skills.map(([id, skill]) => h('li', { class: 'skill', data: { skill: id } },
+                    h('span', { class: 'skill-name', text: skill.label || skill.name }),
+                    h('span', {
+                        class: 'skill-track', role: 'meter', 'aria-label': skill.name,
+                        'aria-valuemin': 0, 'aria-valuemax': maxScore, 'aria-valuenow': skill.score
+                    },
+                        h('span', { class: 'skill-fill', style: `background: ${cat.color}`, data: { width: (skill.score / maxScore) * 100 } })
+                    )
+                ))
+            )
+        );
+    }));
 }
 
-/** Balken wachsen beim ersten Sichtbarwerden (ohne Animation bei reduzierter Bewegung) */
-function growSkills() {
-    const fills = document.querySelectorAll('#skillGroups .skill-fill');
+/** Balken auf ihre Länge setzen; mit Animation erst im nächsten Frame, damit sie wachsen */
+function growBars(fills) {
     const apply = () => fills.forEach((fill) => { fill.style.width = `${fill.dataset.width}%`; });
+    if (reducedMotion.matches) apply();
+    else requestAnimationFrame(() => requestAnimationFrame(apply));
+}
+
+/** Kategoriebalken wachsen beim ersten Sichtbarwerden */
+function growSkills() {
+    const fills = document.querySelectorAll('#skillGroups .skill-track-cat .skill-fill');
     if (reducedMotion.matches || !('IntersectionObserver' in window)) {
-        apply();
+        growBars(fills);
         return;
     }
     const observer = new IntersectionObserver((entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-            requestAnimationFrame(apply);
+            growBars(fills);
             observer.disconnect();
         }
     }, { threshold: 0.2 });
     observer.observe($('#skillGroups'));
+}
+
+/** Kategorie auf-/zuklappen; Skill-Balken wachsen beim Öffnen */
+function toggleCategory(button) {
+    const list = document.getElementById(button.getAttribute('aria-controls'));
+    const expanded = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(expanded));
+    button.closest('.skill-cat').classList.toggle('is-open', expanded);
+    list.hidden = !expanded;
+    const fills = list.querySelectorAll('.skill-fill');
+    if (expanded) growBars(fills);
+    else fills.forEach((fill) => { fill.style.width = ''; });
 }
 
 function renderStatic() {
@@ -378,6 +443,9 @@ function handleClick(event) {
         }
         case 'toggle-list':
             toggleList(target);
+            break;
+        case 'toggle-category':
+            toggleCategory(target);
             break;
     }
 }

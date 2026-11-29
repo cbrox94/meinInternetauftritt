@@ -4,8 +4,9 @@ Persönliche Portfolio-/Lebenslauf-Website von Christoph Bröxkes (IT Consultant
 Statische Seite ohne Build-Schritt und ohne Framework, veröffentlicht über
 **GitHub Pages direkt vom Branch `main`** – alles, was auf `main` landet, ist sofort live.
 
-Aufbau: oben eine bildschirmfüllende **Startseite** (Hero: Ganzkörperbild links mit
-Einblend-Effekt, rechts Name, Rollen, Ort). Darunter links eine (auf Desktop sticky)
+Aufbau: oben eine bildschirmfüllende **Startseite** (Hero: dunkelgrüne Bühne mit Lichtschein,
+links großer Name, Rollen, Ort mit Stecknadel und zwei Buttons, rechts daneben das freigestellte
+Ganzkörperbild; bewusst ohne Begrüßung, Claim oder Kennzahlen). Darunter links eine (auf Desktop sticky)
 **Randspalte** mit kleinem Kopf, Kontakt als Textlinks und kompaktem Lebenslauf, rechts der
 **Hauptbereich** mit „Über mich“ (Profiltext + Skills als schmale Balken je Kategorie),
 **Referenzen** (Projekte), Eigenen Projekten, Ausgleich und Footer. Ab ≤ 1024px einspaltig,
@@ -24,7 +25,8 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 | `data/skills.js` | `skillsData` (Skills mit `category`-Key und `score`), `categories` (Name, Farbe; Reihenfolge = Anzeige) |
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
 | `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
-| `ganzkoerper.jpg`, `Portrait.jpg`, `CV_BroexkesC.pdf` | Startseitenbild, Randspaltenfoto, Lebenslauf-Download |
+| `ganzkoerper-freigestellt.webp` | Startseitenbild, freigestellt (transparent), aus `ganzkoerper.jpg` erzeugt |
+| `ganzkoerper.jpg`, `Portrait.jpg`, `CV_BroexkesC.pdf` | Original des Startseitenbilds, Randspaltenfoto, Lebenslauf-Download |
 | `ANLEITUNG.md` | Pflegeanleitung für Menschen (Architektur, Einträge pflegen, veröffentlichen) |
 | `tests/site.spec.js` | Playwright-Tests (Desktop + Mobil) |
 
@@ -51,8 +53,11 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `t
 ## So funktioniert die Interaktion
 
 - Zentraler Zustand `state = { skill, station, openProjects }`; `setState()` ruft `render()` auf.
-- Startseite: Effekt per CSS-Klasse `hero-ready` am `body`, gesetzt sobald das Bild geladen ist;
-  bei `prefers-reduced-motion` ohne Animation.
+- Startseite: Effekt per CSS-Klasse `hero-ready` am `body`, gesetzt sobald das Bild geladen ist
+  (Lichtschein glimmt auf, Person steigt auf, Texte folgen); bei `prefers-reduced-motion` ohne Animation.
+  Farben über die Tokens `--hero-*` in `:root`. Der radiale Lichtschein `.hero-glow` ist die einzige
+  gewollte Ausnahme von „keine Verlaufsflächen“. Bildhöhe ist so begrenzt, dass die Bühne genau
+  einen Bildschirm füllt; ≤ 600px steht der Text über dem Bild.
 - Skills („Über mich“): je Kategorie (Reihenfolge aus `categories`) eine Liste, absteigend nach
   Score; Balkenlänge = Score relativ zum höchsten Score aller Skills, wächst beim ersten
   Sichtbarwerden. **Keine Breiten von Hand ins HTML schreiben.** Die Skills sind reine Anzeige
@@ -94,7 +99,7 @@ npm run check      # HTML-Lint (htmlhint) + Playwright-Tests
 ```
 
 Die Tests prüfen u. a.: keine JS-Fehler, keine fehlenden Dateien, Datenkonsistenz (Stationen,
-Skills, Kategorien, eindeutige IDs, Datumsformat), Startseite (Bild links, Effekt), Kontakt als
+Skills, Kategorien, eindeutige IDs, Datumsformat), Startseite (Aufbau, Effekt), Kontakt als
 Textlinks, Skill-Gruppierung und Balkenlängen aus Scores, Skill- und Stationsfilter, Details-Toggle, Aufklapplisten/Akkordeons, sticky Randspalte, kein horizontales
 Scrollen, keine Platzhalter in `data/projects.js`. Neue Features bekommen einen passenden Test
 in `tests/site.spec.js`. Tests nie abschalten oder überspringen, um grün zu werden.
@@ -106,7 +111,8 @@ Request und Push auf `main`.
 
 - Inhalte und UI-Texte auf **Deutsch**, Code-Kommentare kurz (Deutsch oder Englisch).
 - Design-Tokens aus `:root` verwenden (Grüntöne, Schrift Inter); keine Verlaufsflächen,
-  keine farbigen Linksrahmen an Karten, keine Emojis.
+  keine farbigen Linksrahmen an Karten, keine Emojis (Symbole wie die Stecknadel als Inline-SVG).
+  Einzige Ausnahme bei Verläufen: der Lichtschein der Startseite.
 - Bedienelemente sind echte `<button>`/`<a href>` mit sichtbarem Fokus und korrekten
   `aria-pressed`/`aria-expanded`; Texte per `textContent`, nie ungeprüft per `innerHTML`.
 - Änderungen über einen eigenen Branch + Pull Request, nicht direkt auf `main` (geht sofort live).

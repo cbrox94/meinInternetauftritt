@@ -19,7 +19,8 @@ data/profile.js       DEINE INHALTE: Name, Kurzbeschreibung, Lebenslauf, Zertifi
 data/skills.js        DEINE INHALTE: Skills und Kategorien
 data/projects.js      DEINE INHALTE: Referenzen (Projekte)
 js/app.js             Programmlogik: liest die Daten und baut daraus die Seite
-ganzkoerper.jpg       Bild auf der Startseite
+ganzkoerper-freigestellt.webp   Bild auf der Startseite (freigestellt, transparenter Hintergrund)
+ganzkoerper.jpg       Originalfoto, aus dem das freigestellte Bild erzeugt wurde
 Portrait.jpg          kleines Bild in der Randspalte
 CV_BroexkesC.pdf      Lebenslauf zum Download
 tests/site.spec.js    automatische Tests
@@ -38,7 +39,7 @@ tests/site.spec.js    automatische Tests
 
 | Bereich | Was du siehst | Woher die Inhalte kommen |
 |---|---|---|
-| Startseite | Ganzkörperbild links, Name, Rollen, Ort rechts | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
+| Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Bild rechts daneben | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
 | Randspalte (links, auf dem Handy oben) | Kleines Foto, Kontaktlinks, Stationen, Ausbildung, Zertifikate | `profile` (Kontakt, Stationen, Ausbildung, Zertifikate, Schulungen) |
 | Über mich | Kurzbeschreibung und Skills mit Balken | `profile.intro`, `skillsData`, `categories` |
 | Referenzen | Projektkarten, filterbar nach Station und Skill | `projects` |
@@ -98,15 +99,19 @@ Datei: `data/profile.js`, ganz oben:
     name: 'Christoph Bröxkes',
     roles: ['IT-Consultant', 'Economist', 'Teamplayer'],
     location: 'Frankfurt am Main',
-    heroPhoto: 'ganzkoerper.jpg',
+    heroPhoto: 'ganzkoerper-freigestellt.webp',
     photo: 'Portrait.jpg',
 ```
 
-- `roles`: die Zeilen unter dem Namen (auf dem Desktop mit Punkt getrennt, auf dem Handy untereinander).
-  Sie erscheinen auch klein in der Randspalte.
-- **Bild tauschen:** neue Datei ins Hauptverzeichnis hochladen und den Dateinamen bei
-  `heroPhoto` eintragen. Empfehlung: Hochformat (z. B. 1080 × 1620 Pixel), unter 500 KB,
-  Dateiname ohne Umlaute und Leerzeichen, klein geschrieben (`.jpg`).
+- `name`: erscheint auf der Startseite groß, je Wort eine Zeile.
+- `roles`: die Zeile unter dem Namen (mit Punkt getrennt). Sie erscheint auch klein in der Randspalte.
+- **Bild tauschen:** Das Startseitenbild muss **freigestellt** sein (Person ohne Hintergrund,
+  transparent), sonst sieht man ein Rechteck auf dem grünen Hintergrund. So geht's:
+  1. Hintergrund entfernen, z. B. mit einem kostenlosen Online-Werkzeug zum Freistellen
+     oder in einem Bildbearbeitungsprogramm. Ergebnis als **PNG oder WebP mit Transparenz** speichern.
+  2. Bild knapp um die Person zuschneiden, Füße ganz unten. Gut sind mindestens 1500 Pixel Höhe,
+     damit es auf großen Bildschirmen scharf bleibt.
+  3. Datei hochladen (Dateiname ohne Umlaute und Leerzeichen) und bei `heroPhoto` eintragen.
 
 ### 3.3 Neue Station im Lebenslauf hinzufügen
 

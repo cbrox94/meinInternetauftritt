@@ -10,11 +10,12 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Startseite: Ganzkörperbild links, wichtigste Infos rechts (Inhalte aus data/profile.js) -->
+    <!-- Startseite: großer Name links, freigestelltes Bild vor grünem Lichtschein (Inhalte aus data/profile.js) -->
     <header class="hero" id="start">
-        <div class="hero-inner">
-            <div class="hero-media" id="heroMedia"></div>
+        <div class="hero-stage">
+            <div class="hero-glow" aria-hidden="true"></div>
             <div class="hero-text" id="heroText"></div>
+            <div class="hero-media" id="heroMedia"></div>
         </div>
     </header>
 
@@ -36,16 +37,6 @@
                 </div>
             </details>
 
-            <details class="side-group" id="groupEducation">
-                <summary class="side-summary">
-                    <span class="side-title">Ausbildung</span>
-                    <span class="side-meta" id="metaEducation"></span>
-                </summary>
-                <div class="side-body">
-                    <ul class="plain-list" id="educationList"></ul>
-                </div>
-            </details>
-
             <details class="side-group" id="groupCertificates">
                 <summary class="side-summary">
                     <span class="side-title">
@@ -58,6 +49,16 @@
                     <ul class="row-list" id="certificateList"></ul>
                     <button type="button" class="text-btn" id="toggleTrainings" data-action="toggle-list" aria-expanded="false" aria-controls="trainingList"></button>
                     <ul class="sub-list row-list" id="trainingList" hidden></ul>
+                </div>
+            </details>
+
+            <details class="side-group" id="groupEducation">
+                <summary class="side-summary">
+                    <span class="side-title">Ausbildung</span>
+                    <span class="side-meta" id="metaEducation"></span>
+                </summary>
+                <div class="side-body">
+                    <ul class="plain-list" id="educationList"></ul>
                 </div>
             </details>
         </aside>
