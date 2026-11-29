@@ -37,41 +37,28 @@
             </div>
         </section>
 
-        <!-- Stationen (filtern die Referenzen) -->
+        <!-- Werdegang: Zeitleiste; Klick öffnet Details (Fenster) -->
         <section class="section" id="stationen" aria-labelledby="stationenTitle">
             <p class="eyebrow">Stationen</p>
             <h2 class="section-title" id="stationenTitle">Werdegang</h2>
-            <p class="section-note">Ein Klick auf eine Station zeigt die zugehörigen Referenzen.</p>
-            <div class="panel">
-                <ul class="station-list" id="stationList"></ul>
-                <div class="panel-foot">
-                    <button type="button" class="text-btn" id="toggleStudents" data-action="toggle-list" aria-expanded="false" aria-controls="studentList"></button>
-                    <ul class="sub-list" id="studentList" hidden></ul>
-                </div>
-            </div>
+            <ol class="timeline" id="stationList"></ol>
         </section>
 
-        <!-- Zertifikate & Schulungen -->
+        <!-- Zertifikate & Schulungen: zwei schlichte Listen untereinander -->
         <section class="section" id="zertifikate" aria-labelledby="zertifikateTitle">
             <p class="eyebrow">Weiterbildung</p>
             <h2 class="section-title" id="zertifikateTitle">Zertifikate &amp; Schulungen</h2>
-            <div class="cv-columns">
-                <div>
-                    <h3 class="list-title">Zertifikate</h3>
-                    <ul class="panel row-list" id="certificateList"></ul>
-                </div>
-                <div>
-                    <h3 class="list-title">Schulungen</h3>
-                    <ul class="panel row-list" id="trainingList"></ul>
-                </div>
-            </div>
+            <h3 class="list-title">Zertifikate</h3>
+            <ul class="date-list" id="certificateList"></ul>
+            <h3 class="list-title">Schulungen</h3>
+            <ul class="date-list" id="trainingList"></ul>
         </section>
 
-        <!-- Ausbildung -->
+        <!-- Ausbildung: Zeitleiste wie Werdegang -->
         <section class="section" id="ausbildung" aria-labelledby="ausbildungTitle">
             <p class="eyebrow">Studium</p>
             <h2 class="section-title" id="ausbildungTitle">Ausbildung</h2>
-            <ul class="panel plain-list" id="educationList"></ul>
+            <ol class="timeline" id="educationList"></ol>
         </section>
 
         <!-- Referenzen -->
@@ -88,12 +75,18 @@
             <p class="ref-empty" id="refEmpty" hidden>Zu dieser Auswahl gibt es noch keine Referenz.</p>
         </section>
 
-        <!-- Eigene Projekte & Ausgleich -->
+        <!-- Eigene Projekte: schlichte Liste; Klick öffnet Details (Fenster) -->
         <section class="section" id="eigene-projekte" aria-labelledby="eigeneProjekteTitle">
             <p class="eyebrow">Nebenbei</p>
             <h2 class="section-title" id="eigeneProjekteTitle">Eigene Projekte</h2>
-            <ul class="side-projects" id="sideProjects"></ul>
-            <p class="balance" id="balance"></p>
+            <ul class="sp-list" id="sideProjects"></ul>
+        </section>
+
+        <!-- Ausgleich: Hobbys mit Emoji -->
+        <section class="section" id="ausgleich" aria-labelledby="ausgleichTitle">
+            <p class="eyebrow">Privat</p>
+            <h2 class="section-title" id="ausgleichTitle">Ausgleich</h2>
+            <ul class="hobbies" id="hobbies"></ul>
         </section>
 
         <footer class="footer" id="footer"></footer>
@@ -104,7 +97,7 @@
         <div class="modal-head">
             <div>
                 <p class="eyebrow" id="modalEyebrow"></p>
-                <h2 class="modal-title" id="modalTitle"></h2>
+                <h2 class="modal-title" id="modalTitle" tabindex="-1"></h2>
             </div>
             <button type="button" class="modal-close" data-action="close-modal" aria-label="Schließen"></button>
         </div>

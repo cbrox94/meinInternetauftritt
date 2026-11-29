@@ -354,25 +354,6 @@ button {
     scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
-.section-note {
-    margin-top: 6px;
-    font-size: 14px;
-    color: var(--muted);
-}
-
-/* Ruhige Fläche für Listen (Zertifikate, Stationen, Ausbildung) */
-.panel {
-    margin-top: 20px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
-}
-
-.panel > li + li,
-.station-list > li + li {
-    border-top: 1px solid var(--line-soft);
-}
-
 /* ==========================================================================
    Kopfleiste: klebt nach der Startseite oben (Porträt, Name, Kontakt-Textlinks)
    ========================================================================== */
@@ -442,150 +423,179 @@ button {
 }
 
 /* ==========================================================================
-   Zertifikate & Schulungen
+   Zeitleiste (Werdegang, Ausbildung): Datum | Punkt auf Linie | Titel + Ort | Kurzinfo.
+   Ganze Zeile ist ein Button und öffnet ein Fenster mit Details.
    ========================================================================== */
-.cv-columns {
+.timeline {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline-item {
+    position: relative;
+}
+
+/* Senkrechte Linie durch die Punkte (beim letzten Eintrag nur bis zum Punkt) */
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--tl-pad) + var(--tl-date) + var(--tl-gap) + var(--tl-dotcol) / 2);
+    width: 1px;
+    margin-left: -0.5px;
+    background: var(--line);
+}
+
+.timeline-item:first-child::before {
+    top: 26px;
+}
+
+.timeline-item:last-child::before {
+    bottom: calc(100% - 26px);
+}
+
+.timeline-item:only-child::before {
+    display: none;
+}
+
+.timeline {
+    --tl-date: 84px;
+    --tl-pad: 12px;
+    --tl-gap: 20px;
+    --tl-dotcol: 24px;
+}
+
+.timeline-entry {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    margin-top: 24px;
-}
-
-.list-title {
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.cv-columns .panel {
-    margin-top: 10px;
-}
-
-.row-list li {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 20px;
-}
-
-.row-name {
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.4;
-}
-
-.row-date {
-    flex-shrink: 0;
-    font-size: 13px;
-    color: var(--subtle);
-    font-variant-numeric: tabular-nums;
-}
-
-/* ==========================================================================
-   Stationen (Buttons filtern die Referenzen)
-   ========================================================================== */
-.station {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 12px;
+    grid-template-columns: var(--tl-date) var(--tl-dotcol) minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 0 var(--tl-gap);
     width: 100%;
-    min-height: 44px;
-    padding: 16px 20px;
+    padding: 16px var(--tl-pad);
     border: 0;
+    border-radius: 12px;
     background: none;
     text-align: left;
     cursor: pointer;
     transition: background-color 0.15s;
 }
 
-.station-list > li:first-child .station {
-    border-radius: 15px 15px 0 0;
+.timeline-entry:hover {
+    background: var(--surface);
 }
 
-.station:hover {
-    background: var(--ground);
+.tl-date {
+    display: grid;
+    align-content: start;
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
 }
 
-.station[aria-pressed="true"] {
-    background: var(--accent-soft);
+.tl-dot {
+    justify-self: center;
+    width: 9px;
+    height: 9px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 0 4px var(--ground);
+    transition: box-shadow 0.15s;
 }
 
-.station[aria-pressed="true"] .station-title {
+.timeline-entry:hover .tl-dot {
+    box-shadow: 0 0 0 4px var(--surface);
+}
+
+.tl-main {
+    display: grid;
+    gap: 2px;
+}
+
+.tl-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.timeline-entry:hover .tl-title {
     color: var(--accent);
 }
 
-.station-title {
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.35;
+.tl-sub {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--muted);
+}
+
+.tl-summary {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding-top: 1px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
 }
 
 .station-count {
-    align-self: center;
     font-size: 12px;
     font-weight: 600;
     color: var(--accent-2);
-    white-space: nowrap;
-}
-
-.station-meta {
-    grid-column: 1 / -1;
-    font-size: 13px;
-    color: var(--muted);
-}
-
-.panel-foot {
-    padding: 2px 20px 8px;
-    border-top: 1px solid var(--line-soft);
-}
-
-/* Filterbare studentische Station in der eingerückten Liste */
-.station-compact {
-    margin-left: -10px;
-    width: calc(100% + 10px);
-    padding: 8px 10px;
-    border-radius: 8px;
-}
-
-.station-compact .station-title {
-    font-size: 14px;
-}
-
-.sub-list {
-    display: grid;
-    gap: 10px;
-    margin: 0 0 12px 4px;
-    padding-left: 14px;
-    border-left: 1px solid var(--line);
-}
-
-.sub-title {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.35;
-}
-
-.sub-meta {
-    font-size: 13px;
-    color: var(--muted);
 }
 
 /* ==========================================================================
-   Ausbildung
+   Zertifikate & Schulungen: zwei schlichte Listen untereinander
    ========================================================================== */
-.plain-list li {
-    padding: 16px 20px;
-}
-
-.item-title {
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.35;
-}
-
-.item-meta {
+.list-title {
+    margin-top: 28px;
     font-size: 13px;
-    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--subtle);
+}
+
+.date-list li {
+    display: grid;
+    grid-template-columns: var(--tl-date, 84px) minmax(0, 1fr);
+    gap: 0 20px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.date-list {
+    --tl-date: 84px;
+    margin-top: 8px;
+}
+
+.dl-date {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.dl-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+}
+
+.dl-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.dl-by {
+    font-size: 13px;
+    color: var(--subtle);
 }
 
 /* ==========================================================================
@@ -711,10 +721,28 @@ button {
     gap: 10px 24px;
 }
 
-.skill {
+.skill-btn {
     display: flex;
     align-items: flex-start;
     gap: 10px;
+    width: calc(100% + 12px);
+    min-height: 36px;
+    margin: -4px -6px;
+    padding: 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.skill-btn:hover {
+    background: var(--surface);
+}
+
+.skill-btn:hover .skill-name {
+    color: var(--accent);
 }
 
 .check-icon {
@@ -983,6 +1011,106 @@ button {
     font-weight: 500;
 }
 
+.modal-section {
+    display: grid;
+    gap: 10px;
+}
+
+.modal-subtitle {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--subtle);
+}
+
+.modal-title:focus {
+    outline: none;
+}
+
+.modal-text {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.modal-bullets {
+    display: grid;
+    gap: 6px;
+    padding-left: 18px;
+    list-style: disc;
+    font-size: 14px;
+}
+
+.modal-bullets li::marker {
+    color: var(--accent-2);
+}
+
+.modal-rows li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 14px;
+}
+
+.modal-row-date {
+    font-size: 13px;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.modal-links {
+    display: grid;
+    gap: 8px;
+}
+
+.modal-link {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.modal-link:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.modal-link-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.modal-link-meta {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.modal-action {
+    justify-self: start;
+    margin-top: 4px;
+}
+
+.modal-ext {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
 .contact-options {
     display: grid;
     gap: 10px;
@@ -1043,32 +1171,57 @@ button {
 }
 
 /* ==========================================================================
-   Eigene Projekte, Ausgleich, Footer
+   Eigene Projekte (schlichte Liste), Ausgleich (Kacheln mit Emoji), Footer
    ========================================================================== */
-.side-projects {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-    gap: 16px;
-    margin-top: 20px;
+.sp-list {
+    margin-top: 16px;
+    border-top: 1px solid var(--line-soft);
 }
 
-.sp-tile {
+.sp-entry {
+    position: relative;
     display: grid;
-    gap: 4px;
-    align-content: start;
-    padding: 18px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
+    gap: 2px;
+    width: 100%;
+    padding: 16px 40px 16px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line-soft);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Pfeil nach rechts: öffnet Details */
+.sp-entry::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid var(--subtle);
+    border-right: 2px solid var(--subtle);
+    transform: translateY(-50%) rotate(45deg);
+    transition: right 0.15s;
+}
+
+.sp-entry:hover::after {
+    right: 8px;
+    border-color: var(--accent);
 }
 
 .sp-title {
+    font-size: 15px;
     font-weight: 600;
     line-height: 1.35;
 }
 
+.sp-entry:hover .sp-title {
+    color: var(--accent);
+}
+
 .sp-desc {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--muted);
 }
 
@@ -1078,27 +1231,41 @@ button {
     color: var(--accent-2);
 }
 
-.balance {
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    font-size: 14px;
-    color: var(--muted);
+.hobbies {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
 }
 
-.balance strong {
-    margin-right: 8px;
-    font-size: 15px;
+.hobby {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 28px 16px 24px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.hobby-emoji {
+    font-size: 44px;
+    line-height: 1;
+}
+
+.hobby-name {
+    font-size: 16px;
     font-weight: 600;
-    color: var(--ink);
 }
 
 .footer {
-    margin-top: 24px;
+    margin-top: 72px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
     font-size: 13px;
     color: var(--muted);
 }
-
 
 /* ==========================================================================
    Tablet & Mobil (≤ 1024px)
@@ -1233,39 +1400,41 @@ button {
         margin-top: 56px;
     }
 
-    .cv-columns {
-        grid-template-columns: minmax(0, 1fr);
+    /* Zeitleiste: Kurzinfo unter dem Titel */
+    .timeline,
+    .date-list {
+        --tl-date: 68px;
+        --tl-pad: 4px;
+        --tl-gap: 10px;
+        --tl-dotcol: 16px;
     }
 
-    .row-list li,
-    .plain-list li,
-    .station:not(.station-compact) {
-        padding-left: 16px;
-        padding-right: 16px;
+    .timeline-entry {
+        grid-template-columns: var(--tl-date) var(--tl-dotcol) minmax(0, 1fr);
     }
 
-    .panel-foot {
-        padding-left: 16px;
-        padding-right: 16px;
+    .tl-summary {
+        grid-column: 3;
+        padding-top: 6px;
     }
 
-    /* Eigene Projekte als eine ruhige Liste */
-    .side-projects {
-        display: block;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--surface);
+    .tl-date,
+    .dl-date {
+        font-size: 12px;
+        white-space: nowrap;
     }
 
-    .sp-tile {
-        border: 0;
-        border-radius: 0;
-        background: none;
-        padding: 14px 16px;
+    .date-list li {
+        gap: 0 14px;
     }
 
-    .sp-tile + .sp-tile {
-        border-top: 1px solid var(--line-soft);
+    .hobbies {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .hobby {
+        padding: 22px 12px 18px;
     }
 
     .refs-head .btn {
@@ -1281,8 +1450,11 @@ button {
     .skill-fill,
     .skill-cat-btn::after,
     .btn,
-    .station,
-    .tag {
+    .tag,
+    .timeline-entry,
+    .tl-dot,
+    .skill-btn,
+    .sp-entry::after {
         transition: none;
     }
 }
