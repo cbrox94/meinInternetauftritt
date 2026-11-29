@@ -195,9 +195,19 @@ button {
 }
 
 .hero-location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-top: 10px;
     font-size: clamp(15px, 1.3vw, 17px);
     color: var(--muted);
+}
+
+.pin-icon {
+    flex-shrink: 0;
+    width: 1.1em;
+    height: 1.1em;
+    fill: var(--accent);
 }
 
 .hero-next {
@@ -576,18 +586,72 @@ button {
 
 .skill-groups {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 36px 56px;
-    margin-top: 20px;
+    max-width: 760px;
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
 }
 
-.skill-group-title {
-    margin-bottom: 14px;
-    font-size: 11px;
+.skill-cat {
+    border-bottom: 1px solid var(--line);
+}
+
+.skill-cat-btn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 12px;
+    align-items: baseline;
+    gap: 10px 16px;
+    width: 100%;
+    min-height: 44px;
+    padding: 18px 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Pfeil rechts: zeigt nach unten, geöffnet nach oben */
+.skill-cat-btn::after {
+    content: '';
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--subtle);
+    border-bottom: 2px solid var(--subtle);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s;
+}
+
+.skill-cat-btn[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.skill-cat-name {
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    line-height: 1.35;
+}
+
+.skill-cat-count {
+    font-size: 12px;
     color: var(--subtle);
+    white-space: nowrap;
+}
+
+.skill-track.skill-track-cat {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 3px;
+}
+
+.skill-cat-btn:hover .skill-cat-name,
+.skill-cat-btn[aria-expanded="true"] .skill-cat-name {
+    color: var(--accent);
+}
+
+.skill-cat .skill-list {
+    padding: 4px 0 22px 16px;
 }
 
 .skill-list {
@@ -1001,11 +1065,6 @@ button {
         margin-top: 28px;
     }
 
-    .skill-groups {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 32px;
-    }
-
     .refs-head .btn {
         width: 100%;
     }
@@ -1017,6 +1076,7 @@ button {
     }
 
     .skill-fill,
+    .skill-cat-btn::after,
     .btn,
     .station,
     .tag,

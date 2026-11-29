@@ -302,10 +302,11 @@ const skillsData = {
     }
 };
 
-// Kategorien (Reihenfolge = Anzeige im Skills-Bereich): Überschrift und Balkenfarbe
+// Kategorien (Reihenfolge = Anzeige im Skills-Bereich): Überschrift und Balkenfarbe.
+// Kategoriebalken = Summe der Scores relativ zur größten Kategorie
 const categories = {
     reqeng: { name: 'Requirements Engineering & Business Analysis', color: 'var(--cat-reqeng)' },
-    data: { name: 'Data & Analytics', color: 'var(--cat-data)' },
     pm: { name: 'Projektmanagement & Agile Methoden', color: 'var(--cat-pm)' },
+    data: { name: 'Data & Analytics', color: 'var(--cat-data)' },
     tech: { name: 'Technische Skills', color: 'var(--cat-tech)' }
 };
