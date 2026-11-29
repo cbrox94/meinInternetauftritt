@@ -5,8 +5,8 @@ Statische Seite ohne Build-Schritt und ohne Framework, veröffentlicht über
 **GitHub Pages direkt vom Branch `main`** – alles, was auf `main` landet, ist sofort live.
 
 Aufbau: oben eine bildschirmfüllende **Startseite** (Hero: dunkelgrüne Bühne mit Lichtschein,
-links großer Name, Rollen, Ort mit Stecknadel und zwei Buttons, rechts daneben das freigestellte
-Ganzkörperbild; bewusst ohne Begrüßung, Claim oder Kennzahlen). Direkt danach eine **Kopfleiste**
+links großer Name, Rollen, Ort mit Stecknadel und zwei Buttons, rechts das freigestellte
+Porträt, bündig an rechter und unterer Bühnenkante (der Arm ist im Foto angeschnitten); bewusst ohne Begrüßung, Claim oder Kennzahlen). Direkt danach eine **Kopfleiste**
 (`#topbar`, `position: sticky`: nach der Startseite immer sichtbar) mit Porträt, Name (≤ 600px
 ausgeblendet) und Textlinks Lebenslauf (PDF), E-Mail, LinkedIn, GitHub. Darunter **ein einziger,
 mittiger Hauptbereich ohne Seitenleiste**, Abschnitte untereinander in dieser Reihenfolge:
@@ -18,7 +18,8 @@ mit Emoji), Footer.
 
 Ein gemeinsames natives `<dialog id="modal">` (`openModal()` in `js/app.js`; ist es offen, wird
 nur der Inhalt getauscht) zeigt: Referenz-Details („Details anzeigen“), Kontakt (Button der
-Startseite), Skill („wo angewendet“: Referenzen mit dem Skill + `skillsData[*].references`),
+Startseite), Skill („wo angewendet“: Referenzen mit dem Skill öffnen ihre Details; Einträge aus
+`skillsData[*].references` springen per `jump-to` an ihre Stelle – Zuordnung in `referenceTarget()`),
 Station (Zeitraum, `positions`, `highlights`, Referenzen + Button „In der Referenzübersicht
 filtern“), Ausbildung (`highlights`) und Eigenes Projekt (`details`, `tech`, `link`). Schließen
 per ×, Esc oder Klick auf den Hintergrund; der Fokus kehrt zum ersten Auslöser zurück.
@@ -36,8 +37,8 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 | `data/skills.js` | `skillsData` (Skills mit `category`-Key und `score`), `categories` (Name, Farbe; Reihenfolge = Anzeige) |
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
 | `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
-| `ganzkoerper-freigestellt.webp` | Startseitenbild, freigestellt (transparent), aus `ganzkoerper.jpg` erzeugt |
-| `ganzkoerper.jpg`, `Portrait.jpg`, `CV_BroexkesC.pdf` | Original des Startseitenbilds, Porträt in der Kopfleiste, Lebenslauf-Download |
+| `portrait-freigestellt.webp` | Startseitenbild: `Portrait.jpg` freigestellt (WebP mit Alpha, BiRefNet-Portrait-Modell) |
+| `Portrait.jpg`, `CV_BroexkesC.pdf` | Porträt (Kopfleiste, Vorlage fürs Startseitenbild), Lebenslauf-Download |
 | `ANLEITUNG.md` | Pflegeanleitung für Menschen (Architektur, Einträge pflegen, veröffentlichen) |
 | `tests/site.spec.js` | Playwright-Tests (Desktop + Mobil) |
 
@@ -45,7 +46,7 @@ Skripte werden als klassische `<script>`-Tags geladen (kein ES-Modul, kein Bundl
 `data/profile.js`, `data/skills.js`, `data/projects.js`, `js/app.js`. Die Daten liegen als
 globale `const`. Es gibt **keine** `onclick`-Attribute: Interaktionen laufen über
 Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `open-details`, `open-skill`, `open-station`, `open-education`,
-`open-side-project`, `show-station-refs`, `open-contact`, `close-modal`).
+`open-side-project`, `show-station-refs`, `jump-to`, `open-contact`, `close-modal`).
 
 ## Datenmodell
 
@@ -69,7 +70,7 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `o
 ## So funktioniert die Interaktion
 
 - Zentraler Zustand `state = { skill, station }`; `setState()` ruft `render()` auf.
-- Startseite: Effekt per CSS-Klasse `hero-ready` am `body`, gesetzt sobald das Bild geladen ist
+- Startseite: Ein Ganzkörperbild wird bewusst **nicht** verwendet. Effekt per CSS-Klasse `hero-ready` am `body`, gesetzt sobald das Bild geladen ist
   (Lichtschein glimmt auf, Person steigt auf, Texte folgen); bei `prefers-reduced-motion` ohne Animation.
   Farben über die Tokens `--hero-*` in `:root`. Der radiale Lichtschein `.hero-glow` ist die einzige
   gewollte Ausnahme von „keine Verlaufsflächen“. Bildhöhe ist so begrenzt, dass die Bühne genau
@@ -119,7 +120,7 @@ npm run check      # HTML-Lint (htmlhint) + Playwright-Tests
 
 Die Tests prüfen u. a.: keine JS-Fehler, keine fehlenden Dateien, Datenkonsistenz (Stationen,
 Skills, Kategorien, eindeutige IDs, Datumsformat), Startseite (Aufbau, Effekt), Kopfleiste
-(Textlinks, sticky), Kontakt-Modal, Skill-Gruppierung mit Haken und Kategoriebalken aus Scores, Skill-Modal, Skill- und Stationsfilter, Details-Modal, Zeitleisten mit Stations-/Ausbildungs-Modal, Zertifikatslisten, Eigene-Projekte-Modal, Ausgleich mit Emoji, Abschnittsreihenfolge in einer Spalte, kein horizontales
+(Textlinks, sticky), Kontakt-Modal, Skill-Gruppierung mit Haken und Kategoriebalken aus Scores, Skill-Modal mit Sprungzielen, Skill- und Stationsfilter, Details-Modal, Zeitleisten mit Stations-/Ausbildungs-Modal, Zertifikatslisten, Eigene-Projekte-Modal, Ausgleich mit Emoji, Abschnittsreihenfolge in einer Spalte, kein horizontales
 Scrollen, keine Platzhalter in `data/projects.js`. Neue Features bekommen einen passenden Test
 in `tests/site.spec.js`. Tests nie abschalten oder überspringen, um grün zu werden.
 

@@ -19,9 +19,8 @@ data/profile.js       DEINE INHALTE: Name, Kurzbeschreibung, Lebenslauf, Zertifi
 data/skills.js        DEINE INHALTE: Skills und Kategorien
 data/projects.js      DEINE INHALTE: Referenzen (Projekte)
 js/app.js             Programmlogik: liest die Daten und baut daraus die Seite
-ganzkoerper-freigestellt.webp   Bild auf der Startseite (freigestellt, transparenter Hintergrund)
-ganzkoerper.jpg       Originalfoto, aus dem das freigestellte Bild erzeugt wurde
-Portrait.jpg          kleines Bild in der Kopfleiste
+portrait-freigestellt.webp   Bild auf der Startseite (freigestelltes Porträt, transparenter Hintergrund)
+Portrait.jpg          Originalfoto: kleines Bild in der Kopfleiste und Vorlage für das Startseitenbild
 CV_BroexkesC.pdf      Lebenslauf zum Download
 tests/site.spec.js    automatische Tests
 ```
@@ -39,7 +38,7 @@ tests/site.spec.js    automatische Tests
 
 | Bereich | Was du siehst | Woher die Inhalte kommen |
 |---|---|---|
-| Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Bild rechts daneben | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
+| Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Porträt rechts unten bündig an der Bühnenkante | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
 | Kopfleiste | Kleines Foto, Name, Lebenslauf (PDF), E-Mail, LinkedIn, GitHub – bleibt nach der Startseite beim Scrollen oben stehen | `profile.photo`, `profile.name`, `profile.cv`, `profile.contact` |
 | Über mich | Kurzbeschreibung, Skills: je Kategorie ein Balken, aufgeklappt die einzelnen Skills mit grünem Haken; Klick auf einen Skill öffnet ein Fenster, wo er angewendet wurde | `profile.intro`, `skillsData`, `categories`, `projects` |
 | Werdegang | Zeitleiste aller Stationen (neueste oben) mit Zähler „N Referenzen“; Klick öffnet ein Fenster mit Details | `profile.stations`, `profile.studentJobs` |
@@ -107,7 +106,7 @@ Datei: `data/profile.js`, ganz oben:
     name: 'Christoph Bröxkes',
     roles: ['IT-Consultant', 'Economist', 'Teamplayer'],
     location: 'Frankfurt am Main',
-    heroPhoto: 'ganzkoerper-freigestellt.webp',
+    heroPhoto: 'portrait-freigestellt.webp',
     photo: 'Portrait.jpg',
 ```
 
@@ -117,8 +116,9 @@ Datei: `data/profile.js`, ganz oben:
   transparent), sonst sieht man ein Rechteck auf dem grünen Hintergrund. So geht's:
   1. Hintergrund entfernen, z. B. mit einem kostenlosen Online-Werkzeug zum Freistellen
      oder in einem Bildbearbeitungsprogramm. Ergebnis als **PNG oder WebP mit Transparenz** speichern.
-  2. Bild knapp um die Person zuschneiden, Füße ganz unten. Gut sind mindestens 1500 Pixel Höhe,
-     damit es auf großen Bildschirmen scharf bleibt.
+  2. Bild knapp um die Person zuschneiden. Das Bild steht unten rechts bündig an der Kante der
+     grünen Fläche – ist die Person im Foto unten oder rechts angeschnitten, fällt das deshalb
+     nicht auf. Gut sind mindestens 1000 Pixel Höhe, damit es auf großen Bildschirmen scharf bleibt.
   3. Datei hochladen (Dateiname ohne Umlaute und Leerzeichen) und bei `heroPhoto` eintragen.
 
 ### 3.3 Neue Station im Lebenslauf hinzufügen
@@ -220,7 +220,11 @@ Datei: `data/skills.js`. Einen Block in die Liste `skillsData` einfügen:
 - `references`: Grundlage des Skills. Erscheint im Fenster, das sich beim Klick auf den Skill
   öffnet, gruppiert nach `type`: `job` (Berufserfahrung), `edu` (Studium), `cert` (Zertifikate),
   `training` (Schulungen), `hobby` (Privat & eigene Projekte); angezeigt werden `title` und
-  `company`. `[]` ist erlaubt. Zusätzlich listet das Fenster automatisch alle Referenzen
+  `company`. `[]` ist erlaubt. Ein Klick auf einen Eintrag springt an die passende Stelle der
+  Seite: `job` → Station im Werdegang (über den Firmennamen), `edu` → Ausbildung (Titel beginnt
+  mit dem Abschluss, z. B. `M.Sc. Economics`), `cert`/`training` → Zertifikat/Schulung (alle
+  Wörter des Titels müssen im Namen vorkommen), `hobby` → passendes eigenes Projekt bzw. der
+  Abschnitt „Eigene Projekte“. Ein Test prüft, dass jeder Eintrag ein Ziel findet. Zusätzlich listet das Fenster automatisch alle Referenzen
   aus `data/projects.js`, die den Skill in `skills` haben.
 
 Reihenfolge und Überschriften der Kategorien änderst du in `categories` ganz unten in der Datei.

@@ -112,7 +112,12 @@ test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblen
 
   // Freigestelltes Bild (transparent) ist geladen und nach dem Effekt voll sichtbar
   const photo = page.locator('.hero-photo');
-  await expect(photo).toHaveAttribute('src', /\.webp$/);
+  await expect(photo).toHaveAttribute('src', 'portrait-freigestellt.webp');
+  // Freigestellt: WebP mit Alphakanal (VP8X-Kopf, Alpha-Flag); kein Ganzkörperbild mehr im Repository
+  const webp = fs.readFileSync(path.join(__dirname, '..', 'portrait-freigestellt.webp'));
+  expect(webp.toString('ascii', 12, 16)).toBe('VP8X');
+  expect(webp[20] & 0x10).toBe(0x10);
+  expect(fs.readdirSync(path.join(__dirname, '..')).filter((f) => /ganzkoerper/i.test(f))).toEqual([]);
   await expect.poll(() => photo.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   await expect(photo).toBeInViewport();
 
@@ -385,6 +390,46 @@ test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await expect(modal).toBeVisible();
   await page.mouse.click(5, 5);
   await expect(modal).toBeHidden();
+});
+
+test('Skill-Fenster: Einträge der Grundlage springen an ihre Stelle auf der Seite', async ({ page }) => {
+  await openPage(page);
+  // Jede Grundlage mit bekanntem Typ muss ein Sprungziel auf der Seite haben
+  const missing = await page.evaluate(() => Object.entries(skillsData).flatMap(([key, skill]) =>
+    (skill.references || []).filter((ref) => {
+      const id = referenceTarget(ref);
+      return !id || !document.getElementById(id);
+    }).map((ref) => `${key}: ${ref.type} ${ref.title} · ${ref.company}`)));
+  expect(missing).toEqual([]);
+
+  // Skill mit Zertifikat in der Grundlage öffnen und dorthin springen
+  const { key, category, cert } = await page.evaluate(() => {
+    const [k, skill] = Object.entries(skillsData).find(([, s]) => (s.references || []).some((r) => r.type === 'cert'));
+    return { key: k, category: skill.category, cert: skill.references.find((r) => r.type === 'cert') };
+  });
+  await page.locator(`#skillGroups .skill-cat[data-category="${category}"] .skill-cat-btn`).click();
+  await page.locator(`#skillGroups .skill[data-skill="${key}"] .skill-btn`).click();
+  const modal = page.locator('#modal');
+  const jump = modal.locator('.modal-jump', { hasText: cert.title });
+  await expect(jump).toBeVisible();
+  const targetId = await jump.getAttribute('data-target');
+  await jump.click();
+  await expect(modal).toBeHidden();
+  const target = page.locator(`#${targetId}`);
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+  await expect(target).toContainText(await page.evaluate((id) => {
+    const i = Number(id.split('-')[1]);
+    return profile.certificates[i].name;
+  }, targetId));
+
+  // Berufserfahrung springt zur Station im Werdegang
+  await page.locator(`#skillGroups .skill[data-skill="${key}"] .skill-btn`).click();
+  const job = modal.locator('.modal-jump[data-target^="station-"]').first();
+  const jobTarget = await job.getAttribute('data-target');
+  await job.click();
+  await expect(page.locator(`#${jobTarget}`)).toBeFocused();
+  await expect(page.locator(`#${jobTarget}`)).toBeInViewport();
 });
 
 test('Werdegang und Ausbildung als Zeitleiste, Klick öffnet Details aus dem Lebenslauf', async ({ page }) => {

@@ -116,7 +116,7 @@ function checkIcon() {
 
 function renderHero() {
     $('#heroMedia').append(
-        h('img', { class: 'hero-photo', src: profile.heroPhoto, alt: profile.name, width: 377, height: 986, fetchpriority: 'high' })
+        h('img', { class: 'hero-photo', src: profile.heroPhoto, alt: profile.name, width: 991, height: 1155, fetchpriority: 'high' })
     );
     $('#heroText').append(
         h('h1', { class: 'hero-name' },
@@ -161,10 +161,10 @@ function renderTopbar() {
 }
 
 /** Eintrag einer Zeitleiste (Werdegang, Ausbildung): ganze Zeile ist ein Button, der ein Fenster öffnet */
-function timelineItem({ action, id, from, to, title, sub, summary, station }) {
+function timelineItem({ action, anchor, id, from, to, title, sub, summary, station }) {
     return h('li', { class: 'timeline-item' },
         h('button', {
-            type: 'button', class: 'timeline-entry', 'aria-haspopup': 'dialog',
+            type: 'button', class: 'timeline-entry', 'aria-haspopup': 'dialog', id: anchor,
             data: { action, id, focusKey: `${action}:${id}` }
         },
             h('span', { class: 'tl-date' },
@@ -200,33 +200,36 @@ function findCareerEntry(id) {
 /** Lebenslauf-Abschnitte: Werdegang, Zertifikate & Schulungen, Ausbildung */
 function renderCv() {
     $('#stationList').append(...careerEntries().map((entry) => timelineItem({
-        action: 'open-station', id: entry.id, from: entry.from, to: entry.to, title: entry.title,
+        action: 'open-station', anchor: `station-${entry.id}`, id: entry.id, from: entry.from, to: entry.to, title: entry.title,
         sub: [entry.org, entry.location].filter(Boolean).join(', '), summary: entry.summary,
         station: entry.filterable ? entry.id : null
     })));
 
     $('#educationList').append(...profile.education.map((edu) => timelineItem({
-        action: 'open-education', id: edu.id, from: edu.from, to: edu.to, title: edu.degree,
+        action: 'open-education', anchor: `edu-${edu.id}`, id: edu.id, from: edu.from, to: edu.to, title: edu.degree,
         sub: edu.school, summary: edu.summary
     })));
 
-    const dateRow = (date, name, by) => h('li', {},
+    // id + tabindex: Sprungziele aus dem Skill-Fenster
+    const dateRow = (anchor, date, name, by) => h('li', { id: anchor, tabindex: '-1' },
         h('span', { class: 'dl-date', text: formatMonth(date) }),
         h('span', { class: 'dl-main' },
             h('span', { class: 'dl-name', text: name }),
             h('span', { class: 'dl-by', text: by })
         )
     );
-    const newestFirst = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date));
-    $('#certificateList').append(...newestFirst(profile.certificates).map((cert) => dateRow(cert.date, cert.name, cert.issuer)));
-    $('#trainingList').append(...newestFirst(profile.trainings).map((training) => dateRow(training.date, training.name, training.provider)));
+    const newestFirst = (list) => list.map((item, index) => ({ item, index })).sort((a, b) => b.item.date.localeCompare(a.item.date));
+    $('#certificateList').append(...newestFirst(profile.certificates).map(({ item, index }) =>
+        dateRow(`cert-${index}`, item.date, item.name, item.issuer)));
+    $('#trainingList').append(...newestFirst(profile.trainings).map(({ item, index }) =>
+        dateRow(`training-${index}`, item.date, item.name, item.provider)));
 }
 
 /** Eigene Projekte (schlichte Liste, Klick öffnet Fenster) und Ausgleich (Emoji + Name) */
 function renderPrivate() {
     $('#sideProjects').append(...profile.sideProjects.map((sp) => h('li', {},
         h('button', {
-            type: 'button', class: 'sp-entry', 'aria-haspopup': 'dialog',
+            type: 'button', class: 'sp-entry', 'aria-haspopup': 'dialog', id: `sp-${sp.id}`,
             data: { action: 'open-side-project', id: sp.id, focusKey: `sp:${sp.id}` }
         },
             h('span', { class: 'sp-title', text: sp.title }),
@@ -448,15 +451,78 @@ const referenceTypes = {
     hobby: 'Privat & eigene Projekte'
 };
 
+const words = (text) => text.toLowerCase().split(/[^a-z0-9äöüß]+/).filter(Boolean);
+
+/** Alle Wörter von needle kommen in haystack vor (z. B. Kurz- vs. Langname einer Schulung) */
+function containsWords(needle, haystack) {
+    const hay = new Set(words(haystack));
+    return words(needle).every((w) => hay.has(w));
+}
+
+/** Element-ID der Stelle auf der Seite, auf die eine Skill-Grundlage verweist (oder null) */
+function referenceTarget(ref) {
+    switch (ref.type) {
+        case 'job': {
+            const entry = careerEntries().find((e) => [e.org, e.orgShort].filter(Boolean)
+                .some((name) => name.startsWith(ref.company) || ref.company.startsWith(name)));
+            return entry ? `station-${entry.id}` : null;
+        }
+        case 'edu': {
+            const edu = profile.education.find((e) => ref.title.startsWith(e.degree));
+            return edu ? `edu-${edu.id}` : null;
+        }
+        case 'cert': {
+            const i = profile.certificates.findIndex((c) => containsWords(ref.title, `${c.name} ${c.shortName || ''}`));
+            return i >= 0 ? `cert-${i}` : null;
+        }
+        case 'training': {
+            const i = profile.trainings.findIndex((t) => containsWords(ref.title, t.name));
+            return i >= 0 ? `training-${i}` : null;
+        }
+        case 'hobby': {
+            const sp = profile.sideProjects.find((p) => containsWords(p.title, ref.title));
+            return sp ? `sp-${sp.id}` : 'eigeneProjekteTitle';
+        }
+        default:
+            return null;
+    }
+}
+
+/** Stichpunktliste der Skill-Grundlage; Einträge mit Ziel springen per Klick an ihre Stelle */
+function referenceList(refs) {
+    const items = new Map();
+    refs.forEach((ref) => {
+        const label = [ref.title, ref.company].filter(Boolean).join(' · ');
+        if (!items.has(label)) items.set(label, referenceTarget(ref));
+    });
+    return h('ul', { class: 'modal-bullets' }, [...items].map(([label, target]) => h('li', {},
+        target
+            ? h('button', { type: 'button', class: 'modal-jump', data: { action: 'jump-to', target } },
+                label, h('span', { class: 'visually-hidden', text: ' – zur Stelle springen' }))
+            : label
+    )));
+}
+
+/** Fenster schließen, zur Stelle scrollen, kurz hervorheben und fokussieren */
+function jumpTo(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    closeModal(false);
+    target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    target.focus({ preventScroll: true });
+    target.classList.remove('is-target');
+    void target.offsetWidth; // Animation neu starten
+    target.classList.add('is-target');
+    target.addEventListener('animationend', () => target.classList.remove('is-target'), { once: true });
+}
+
 /** Skill: Referenzen, in denen er vorkommt, plus Grundlage aus skillsData[*].references */
 function openSkill(id) {
     const skill = skillsData[id];
     const used = projects.filter((p) => p.skills.includes(id)).sort((a, b) => b.from.localeCompare(a.from));
     const groups = Object.entries(referenceTypes).map(([type, label]) => {
-        const items = [...new Set((skill.references || [])
-            .filter((ref) => ref.type === type)
-            .map((ref) => [ref.title, ref.company].filter(Boolean).join(' · ')))];
-        return items.length ? modalSection(label, bulletList(items)) : null;
+        const refs = (skill.references || []).filter((ref) => ref.type === type);
+        return refs.length ? modalSection(label, referenceList(refs)) : null;
     });
     const hasContent = used.length || groups.some(Boolean);
     openModal(categories[skill.category].name, skill.name,
@@ -602,6 +668,9 @@ function handleClick(event) {
             closeModal(false);
             setState({ station: target.dataset.station });
             showReferences();
+            break;
+        case 'jump-to':
+            jumpTo(target.dataset.target);
             break;
         case 'open-skill':
             openSkill(target.dataset.skill);
