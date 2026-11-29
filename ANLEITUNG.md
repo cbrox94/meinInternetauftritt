@@ -19,9 +19,8 @@ data/profile.js       DEINE INHALTE: Name, Kurzbeschreibung, Lebenslauf, Zertifi
 data/skills.js        DEINE INHALTE: Skills und Kategorien
 data/projects.js      DEINE INHALTE: Referenzen (Projekte)
 js/app.js             Programmlogik: liest die Daten und baut daraus die Seite
-ganzkoerper-freigestellt.webp   Bild auf der Startseite (freigestellt, transparenter Hintergrund)
-ganzkoerper.jpg       Originalfoto, aus dem das freigestellte Bild erzeugt wurde
-Portrait.jpg          kleines Bild in der Kopfleiste
+portrait-freigestellt.webp   Bild auf der Startseite (freigestelltes Porträt, transparenter Hintergrund)
+Portrait.jpg          Originalfoto: kleines Bild in der Kopfleiste und Vorlage für das Startseitenbild
 CV_BroexkesC.pdf      Lebenslauf zum Download
 tests/site.spec.js    automatische Tests
 ```
@@ -39,21 +38,23 @@ tests/site.spec.js    automatische Tests
 
 | Bereich | Was du siehst | Woher die Inhalte kommen |
 |---|---|---|
-| Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Bild rechts daneben | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
+| Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Porträt rechts unten bündig an der Bühnenkante | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
 | Kopfleiste | Kleines Foto, Name, Lebenslauf (PDF), E-Mail, LinkedIn, GitHub – bleibt nach der Startseite beim Scrollen oben stehen | `profile.photo`, `profile.name`, `profile.cv`, `profile.contact` |
-| Über mich | Kurzbeschreibung, Skills: je Kategorie ein Balken, aufgeklappt die einzelnen Skills mit grünem Haken | `profile.intro`, `skillsData`, `categories` |
-| Werdegang | Berufliche Stationen mit Zähler „N Referenzen“, aufklappbar die studentischen Tätigkeiten | `profile.stations`, `profile.studentJobs` |
-| Zertifikate & Schulungen | Zwei Listen mit Datum | `profile.certificates`, `profile.trainings` |
-| Ausbildung | Studienabschlüsse | `profile.education` |
+| Über mich | Kurzbeschreibung, Skills: je Kategorie ein Balken, aufgeklappt die einzelnen Skills mit grünem Haken; Klick auf einen Skill öffnet ein Fenster, wo er angewendet wurde | `profile.intro`, `skillsData`, `categories`, `projects` |
+| Werdegang | Zeitleiste aller Stationen (neueste oben) mit Zähler „N Referenzen“; Klick öffnet ein Fenster mit Details | `profile.stations`, `profile.studentJobs` |
+| Zertifikate & Schulungen | Zwei schlichte Listen untereinander, neueste zuerst | `profile.certificates`, `profile.trainings` |
+| Ausbildung | Zeitleiste wie beim Werdegang; Klick öffnet ein Fenster mit Details | `profile.education` |
 | Referenzen | Projektkarten, filterbar nach Station und Skill; „Details anzeigen“ öffnet ein Fenster (Modal) | `projects` |
-| Eigene Projekte, Ausgleich, Footer | Kacheln, Hobbys, Copyright | `profile.sideProjects`, `profile.hobbies`, `profile.footer` |
+| Eigene Projekte | Schlichte Liste; Klick öffnet ein Fenster mit Details | `profile.sideProjects` |
+| Ausgleich, Footer | Kacheln mit Emoji je Hobby, Copyright | `profile.hobbies`, `profile.footer` |
 
 Es gibt keine Seitenleiste: alle Bereiche stehen untereinander in einer Spalte.
 Der Button „Kontakt“ auf der Startseite öffnet ein Fenster mit E-Mail, LinkedIn und GitHub.
 
-**Filter:** Ein Klick auf eine Station im Abschnitt „Werdegang“ (die Seite springt dann zu den Referenzen), auf das Stations-Etikett einer Karte
-oder auf einen Skill in einer Karte filtert die Referenzen. Das Skill-Diagramm unter
-„Über mich“ ist nur Anzeige und hat keine Verbindung zu den Referenzen.
+**Filter:** Ein Klick auf das Stations-Etikett einer Karte oder auf einen Skill in einer Karte
+filtert die Referenzen. Im Fenster einer Station (Werdegang) filtert der Button „In der
+Referenzübersicht filtern“ nach dieser Station und springt zu den Referenzen. Die Skills unter
+„Über mich“ filtern nicht; ihr Fenster zeigt nur, wo der Skill angewendet wurde.
 
 ---
 
@@ -105,7 +106,7 @@ Datei: `data/profile.js`, ganz oben:
     name: 'Christoph Bröxkes',
     roles: ['IT-Consultant', 'Economist', 'Teamplayer'],
     location: 'Frankfurt am Main',
-    heroPhoto: 'ganzkoerper-freigestellt.webp',
+    heroPhoto: 'portrait-freigestellt.webp',
     photo: 'Portrait.jpg',
 ```
 
@@ -115,8 +116,9 @@ Datei: `data/profile.js`, ganz oben:
   transparent), sonst sieht man ein Rechteck auf dem grünen Hintergrund. So geht's:
   1. Hintergrund entfernen, z. B. mit einem kostenlosen Online-Werkzeug zum Freistellen
      oder in einem Bildbearbeitungsprogramm. Ergebnis als **PNG oder WebP mit Transparenz** speichern.
-  2. Bild knapp um die Person zuschneiden, Füße ganz unten. Gut sind mindestens 1500 Pixel Höhe,
-     damit es auf großen Bildschirmen scharf bleibt.
+  2. Bild knapp um die Person zuschneiden. Das Bild steht unten rechts bündig an der Kante der
+     grünen Fläche – ist die Person im Foto unten oder rechts angeschnitten, fällt das deshalb
+     nicht auf. Gut sind mindestens 1000 Pixel Höhe, damit es auf großen Bildschirmen scharf bleibt.
   3. Datei hochladen (Dateiname ohne Umlaute und Leerzeichen) und bei `heroPhoto` eintragen.
 
 ### 3.3 Neue Station im Lebenslauf hinzufügen
@@ -126,7 +128,9 @@ im Abschnitt „Werdegang“ – die neueste Station also **oben** einfügen.
 
 ```js
     stations: [
-        { id: 'neuefirma', title: 'Senior Consultant', org: 'Neue Firma GmbH', orgShort: 'Neue Firma', location: 'Frankfurt am Main', badge: 'Neue Firma', from: '2027-04', to: null },
+        { id: 'neuefirma', title: 'Senior Consultant', org: 'Neue Firma GmbH', orgShort: 'Neue Firma', location: 'Frankfurt am Main', badge: 'Neue Firma', from: '2027-04', to: null,
+            summary: 'Kurze Zeile in der Zeitleiste',
+            highlights: ['Stichpunkt 1', 'Stichpunkt 2'] },
         { id: 'sbroker', title: 'Business Analyst', … },
 ```
 
@@ -135,19 +139,23 @@ im Abschnitt „Werdegang“ – die neueste Station also **oben** einfügen.
 | `id` | interne Kennung, wird von Referenzen verwendet (z. B. `'neuefirma'`) |
 | `title` | Jobtitel |
 | `org` | voller Firmenname |
-| `orgShort` | Kurzname (z. B. bei studentischen Stationen) |
+| `orgShort` | Kurzname (intern) |
 | `location` | Ort |
 | `badge` | Text des Etiketts auf den Referenzkarten |
 | `from`, `to` | Zeitraum `'JJJJ-MM'`; `to: null` = aktuell |
-| `student: true` | optional: erscheint nur in der aufklappbaren Liste „Studentische Tätigkeiten“ |
+| `summary` | optional: kurze Zeile rechts in der Zeitleiste |
+| `highlights` | optional: Stichpunkte im Fenster („Schwerpunkte“) |
+| `positions` | optional: Stufen innerhalb der Firma, z. B. `[{ title: 'Associate IT Consultant', from: '2023-07', to: '2025-03' }]` |
 
 **Nicht vergessen:** Bei der bisher aktuellen Station `to: null` durch das Enddatum ersetzen,
 z. B. `to: '2027-03'`.
 
-Studentische Tätigkeiten **ohne** Referenzen (nicht filterbar) stehen in der Liste `studentJobs`:
+Stationen **ohne** Referenzen (nicht filterbar, z. B. Praktika) stehen in der Liste `studentJobs`.
+Sie erscheinen in derselben Zeitleiste, nach Datum einsortiert. `id` muss eindeutig sein:
 
 ```js
-        { title: 'Praktikum …', org: 'Firma', location: 'Ort', from: '2020-04', to: '2020-07' },
+        { id: 'firma', title: 'Praktikum …', org: 'Firma', location: 'Ort', from: '2020-04', to: '2020-07',
+            summary: 'Kurze Zeile', highlights: ['Stichpunkt'] },
 ```
 
 ### 3.4 Neue Referenz (Projekt) hinzufügen
@@ -209,8 +217,15 @@ Datei: `data/skills.js`. Einen Block in die Liste `skillsData` einfügen:
   (Summe der Scores der Kategorie).
 - `label` (optional): bei sehr langen Wörtern eine Variante mit Trennstelle, z. B.
   `label: 'Anforderungs­management'`.
-- `references`: nur eine Notiz für dich, warum der Score so ist – wird nicht angezeigt.
-  `[]` ist erlaubt.
+- `references`: Grundlage des Skills. Erscheint im Fenster, das sich beim Klick auf den Skill
+  öffnet, gruppiert nach `type`: `job` (Berufserfahrung), `edu` (Studium), `cert` (Zertifikate),
+  `training` (Schulungen), `hobby` (Privat & eigene Projekte); angezeigt werden `title` und
+  `company`. `[]` ist erlaubt. Ein Klick auf einen Eintrag springt an die passende Stelle der
+  Seite: `job` → Station im Werdegang (über den Firmennamen), `edu` → Ausbildung (Titel beginnt
+  mit dem Abschluss, z. B. `M.Sc. Economics`), `cert`/`training` → Zertifikat/Schulung (alle
+  Wörter des Titels müssen im Namen vorkommen), `hobby` → passendes eigenes Projekt bzw. der
+  Abschnitt „Eigene Projekte“. Ein Test prüft, dass jeder Eintrag ein Ziel findet. Zusätzlich listet das Fenster automatisch alle Referenzen
+  aus `data/projects.js`, die den Skill in `skills` haben.
 
 Reihenfolge und Überschriften der Kategorien änderst du in `categories` ganz unten in der Datei.
 
@@ -220,21 +235,24 @@ Datei: `data/profile.js`.
 
 ```js
     certificates: [
-        { name: 'Voller Name des Zertifikats', shortName: 'Kurzname für die Liste', issuer: 'Aussteller', date: '2027-02' },
+        { name: 'Voller Name des Zertifikats (wird angezeigt)', shortName: 'Kurzname (intern)', issuer: 'Aussteller', date: '2027-02' },
     trainings: [
         { name: 'Name der Schulung', provider: 'Anbieter', date: '2027-02' },
     education: [
-        { degree: 'M.Sc. Economics', school: 'Voller Name', schoolShort: 'Kurzname', from: '2020-10', to: '2023-07', note: 'Zusatz oder leer' },
+        { id: 'msc', degree: 'M.Sc. Economics', school: 'Voller Name', schoolShort: 'Kurzname', location: 'Ort', from: '2020-10', to: '2023-07',
+            summary: 'Kurze Zeile in der Zeitleiste', highlights: ['Stichpunkt im Fenster'] },
 ```
 
-Neue Einträge am besten oben einfügen (neueste zuerst).
+Zertifikate und Schulungen werden automatisch nach Datum sortiert (neueste zuerst).
+Ausbildung: neue Einträge oben einfügen; `id` muss eindeutig sein.
 
 ### 3.7 Eigene Projekte, Hobbys, Footer, Kontakt
 
 Alles in `data/profile.js`:
 
-- `sideProjects`: `{ title: '…', description: '…', tech: ['Python', 'Docker'] }`
-- `hobbies`: `['Handball', 'Segeln', …]`
+- `sideProjects`: `{ id: 'kennung', title: '…', description: 'Zeile in der Liste', tech: ['Python', 'Docker'], details: ['Absatz im Fenster', '…'], link: { href: 'https://…', text: 'Code auf GitHub' } }`
+  – `details` und `link` sind optional. `id` muss eindeutig sein.
+- `hobbies`: `{ name: 'Handball', emoji: '🤾' }` – das Emoji steht groß auf der Kachel
 - `footer`: Text in der Fußzeile
 - `contact`: E-Mail, LinkedIn- und GitHub-Adresse
 
@@ -288,7 +306,7 @@ Die Tests laufen bei jedem Pull Request automatisch (Desktop- und Handy-Ansicht)
 - Alle Datumsangaben haben das Format `JJJJ-MM`, Start liegt vor Ende.
 - Projekt-IDs sind eindeutig.
 - Keine `[Platzhalter]` in den Referenzen.
-- Startseite, Skills, Filter, Aufklapplisten und mobile Ansicht funktionieren.
+- Startseite, Skills, Filter, Fenster (Modals) und mobile Ansicht funktionieren.
 
 Wenn ein Test fehlschlägt, nennt die Meldung in der Regel direkt die Ursache,
 z. B. `Projekt xyz: Station "sbrokr" fehlt in profile.stations`.

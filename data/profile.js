@@ -1,4 +1,4 @@
-// Profil- und Lebenslaufdaten: Profiltext, Kontakt, Zertifikate, Stationen, Ausbildung, Eigene Projekte, Ausgleich, Footer.
+// Profil- und Lebenslaufdaten: Profiltext, Kontakt, Werdegang, Zertifikate, Ausbildung, Eigene Projekte, Ausgleich, Footer.
 // Datumsformat überall 'YYYY-MM'; to: null = laufend.
 // Anzeigeformate (MM/JJJJ, seit MM/JJJJ, JJJJ – JJJJ) erzeugt js/app.js.
 
@@ -7,8 +7,8 @@ const profile = {
     // Startseite: Zeilen unter dem Namen (Reihenfolge = Anzeige)
     roles: ['IT-Consultant', 'Economist', 'Teamplayer'],
     location: 'Frankfurt am Main',
-    // Startseite: freigestelltes Ganzkörperbild (transparenter Hintergrund, Original: ganzkoerper.jpg)
-    heroPhoto: 'ganzkoerper-freigestellt.webp',
+    // Startseite: freigestelltes Porträt (transparenter Hintergrund, aus Portrait.jpg erzeugt)
+    heroPhoto: 'portrait-freigestellt.webp',
     photo: 'Portrait.jpg',          // kleines Bild in der Kopfleiste
     cv: { href: 'CV_BroexkesC.pdf', download: 'CV_Christoph_Broexkes.pdf' },
     contact: {
@@ -20,21 +20,40 @@ const profile = {
         'Studierter Ökonom (Economics M.Sc.) mit Nebenfach Informatik und Schwerpunkt in Statistik & Ökonometrie.',
         'Seit Oktober 2026 als Business Analyst bei S Broker in Wiesbaden. Zuvor drei Jahre IT Consulting bei adesso SE, eingesetzt vor allem als Requirements Engineer und Product Owner in agilen Softwareprojekten.'
     ],
-    // Filterbare Stationen (Reihenfolge = Anzeige); projects[*].station verweist auf id.
-    // student: true → filterbar, aber unter „Studentische Tätigkeiten“ (aufklappbar) angezeigt
+    // Werdegang (Zeitleiste, neueste zuerst; Klick öffnet ein Fenster mit Details).
+    // stations: filterbar – projects[*].station verweist auf id; Reihenfolge = Anzeige.
+    // Optional: summary (kurze Zeile in der Zeitleiste), positions (Stufen innerhalb der Station),
+    // highlights (Stichpunkte im Fenster).
     stations: [
         { id: 'sbroker', title: 'Business Analyst', org: 'S Broker AG & Co. KG', orgShort: 'S Broker', location: 'Wiesbaden', badge: 'S Broker', from: '2026-10', to: null },
-        { id: 'adesso', title: 'IT Consultant', org: 'adesso SE', orgShort: 'adesso SE', location: 'Kiel', badge: 'adesso SE', from: '2023-07', to: '2026-09' },
-        { id: 'dataport', title: 'Werkstudent Consulting Strategie & Innovation', org: 'Dataport AöR', orgShort: 'Dataport AöR', location: 'Kiel', badge: 'Dataport · Werkstudent', from: '2022-04', to: '2023-04', student: true }
+        { id: 'adesso', title: 'IT Consultant', org: 'adesso SE', orgShort: 'adesso SE', location: 'Kiel', badge: 'adesso SE', from: '2023-07', to: '2026-09',
+            summary: 'Requirements Engineer und Product Owner im Public Sector',
+            positions: [
+                { title: 'IT Consultant, Public Sector', from: '2025-03', to: '2026-09' },
+                { title: 'Associate IT Consultant, Public Sector', from: '2023-07', to: '2025-03' }
+            ],
+            highlights: ['Requirements Engineering', 'Business Process Analysis & Modelling', 'Stakeholder Management', 'Workshop-Moderation'] },
+        { id: 'dataport', title: 'Werkstudent Consulting Strategie & Innovation', org: 'Dataport AöR', orgShort: 'Dataport AöR', location: 'Kiel', badge: 'Dataport · Werkstudent', from: '2022-04', to: '2023-04',
+            summary: 'Reporting und Nutzungsanalyse im PMO',
+            highlights: ['Reporting für Lenkungsgruppe und Projektmanagement-Ausschuss', 'Sicherung der Datenqualität auf dem SharePoint', 'Analyse der Nutzerstatistiken des Serviceportals in Matomo Analytics'] }
     ],
-    // Nicht filterbar, aufklappbar unter den Stationen
+    // Weitere Stationen ohne Referenzen (nicht filterbar), gleiche Felder wie stations
     studentJobs: [
-        { title: 'Praktikum Strategisches Marketing', org: 'DEKRA SE', location: 'Stuttgart', from: '2020-04', to: '2020-07' },
-        { title: 'Werkstudent Payment Processing', org: 'Cleverbridge AG', location: 'Köln', from: '2016-03', to: '2018-05' }
+        { id: 'dekra', title: 'Praktikum Strategisches Marketing', org: 'DEKRA SE', location: 'Stuttgart', from: '2020-04', to: '2020-07',
+            summary: 'Markt- und Wettbewerbsanalyse',
+            highlights: ['Mitarbeit bei Beobachtung und Analyse der Markt- und Wettbewerbssituation', 'Auswertung und Aufbereitung der Datensätze in MS Excel', 'Präsentationen für die Kommunikation der Ergebnisse'] },
+        { id: 'cleverbridge', title: 'Werkstudent Payment Processing', org: 'Cleverbridge AG', location: 'Köln', from: '2016-03', to: '2018-05',
+            summary: 'E-Commerce & Softwarevertrieb',
+            highlights: ['Prozessoptimierung in der Abteilung Payment Processing', 'Verantwortlich für den Mahnprozess'] }
     ],
+    // Ausbildung (Zeitleiste wie Werdegang; Klick öffnet ein Fenster mit highlights)
     education: [
-        { degree: 'M.Sc. Economics', school: 'Christian-Albrechts-Universität zu Kiel', schoolShort: 'CAU Kiel', from: '2020-10', to: '2023-07', note: 'Nebenfach Informatik' },
-        { degree: 'B.Sc. Economics', school: 'Universität zu Köln', schoolShort: 'Universität zu Köln', from: '2016-04', to: '2019-09', note: '' }
+        { id: 'msc', degree: 'M.Sc. Economics', school: 'Christian-Albrechts-Universität zu Kiel', schoolShort: 'CAU Kiel', location: 'Kiel', from: '2020-10', to: '2023-07',
+            summary: 'Schwerpunkt Statistik & Ökonometrie, Nebenfach Informatik',
+            highlights: ['Nebenfach Informatik', 'Wahlmodule und Schwerpunkt im Bereich Statistik und Ökonometrie', 'Masterarbeit: „Old problem, new methods: applying machine learning techniques for German inflation forecasting in a data rich environment“'] },
+        { id: 'bsc', degree: 'B.Sc. Economics', school: 'Universität zu Köln', schoolShort: 'Universität zu Köln', location: 'Köln', from: '2016-04', to: '2019-09',
+            summary: 'Behavioral Economics, Game & Decision Theory',
+            highlights: ['Schwerpunkt Behavioral Economics, Game & Decision Theory', 'Auslandssemester an der Universität Zagreb, Kroatien (WiSe 2018/19)'] }
     ],
     certificates: [
         { name: 'IREB Certified Professional for Requirements Engineering (FL)', shortName: 'IREB CPRE Foundation Level', issuer: 'IREB', date: '2024-04' },
@@ -51,13 +70,31 @@ const profile = {
         { name: 'Agile Basics', provider: 'adesso', date: '2023-11' },
         { name: 'Public Branchenschulung', provider: 'adesso', date: '2023-09' }
     ],
-    // description optional (Zeile entfällt, wenn leer); tech darf leer sein
+    // description: Zeile in der Liste; details (optional): Absätze im Fenster; link (optional): Code/Website
     sideProjects: [
-        { title: 'Home Lab', description: 'Raspberry-Pi-Server mit Docker-Containern', tech: ['Docker', 'Linux'] },
-        { title: 'Handball-Spielbericht-Generator', description: 'Erzeugt aus Spieldaten automatisch einen Spielbericht', tech: ['Python', 'Streamlit', 'KI/LLMs'] },
-        { title: 'Immobilien-Wirtschaftlichkeitsanalyse', description: 'Rechnet Kauf, Finanzierung und Rendite einer Immobilie durch', tech: ['Python', 'Streamlit'] },
-        { title: 'Diese Website', description: 'Statische Portfolio-Seite mit filterbaren Projekt-Referenzen, agentisch mit Claude Code entwickelt', tech: ['HTML', 'CSS', 'JavaScript', 'Git', 'Playwright'] }
+        { id: 'homelab', title: 'Home Lab', description: 'Raspberry-Pi-Server mit Docker-Containern', tech: ['Docker', 'Linux'] },
+        { id: 'handball', title: 'Handball-Spielbericht-Generator', description: 'Erzeugt aus Spieldaten automatisch einen Spielbericht', tech: ['Python', 'Streamlit', 'KI/LLMs'] },
+        { id: 'immobilien', title: 'Immobilien-Wirtschaftlichkeitsanalyse', description: 'Rechnet Kauf, Finanzierung und Rendite einer Immobilie durch', tech: ['Python', 'Streamlit', 'pandas'],
+            details: [
+                'Streamlit-App für private Immobilieninvestoren: rechnet Finanzierung (Zins und Tilgung), monatliche Deckung und steuerliche Effekte einer Immobilie durch.',
+                'Die Berechnungslogik ist von der Oberfläche getrennt und mit Unit-Tests abgesichert. Code-Review, Umsetzung und Tests laufen als Agenten-Pipeline mit Claude Code.'
+            ],
+            link: { href: 'https://github.com/cbrox94/Immobilienrechner', text: 'Code auf GitHub' } },
+        { id: 'website', title: 'Diese Website', description: 'Statische Portfolio-Seite mit filterbaren Projekt-Referenzen, agentisch mit Claude Code entwickelt', tech: ['HTML', 'CSS', 'JavaScript', 'Git', 'Playwright'],
+            details: [
+                'Statische Seite ohne Framework und ohne Build-Schritt, veröffentlicht über GitHub Pages. Inhalte liegen getrennt vom Code in eigenen Datendateien.',
+                'Automatisch geprüft mit Playwright-Tests für Desktop und Mobil sowie HTML-Lint – bei jedem Pull Request als GitHub Action.',
+                'Agentisch mit Claude Code entwickelt: Änderungen entstehen als Auftrag in natürlicher Sprache und gehen per Pull Request live.'
+            ],
+            link: { href: 'https://github.com/cbrox94/meinInternetauftritt', text: 'Code auf GitHub' } }
     ],
-    hobbies: ['Handball', 'Fitnesstraining', 'Segeln', 'Surfen', 'Wandern'],
+    // Ausgleich: Emoji + Name (Emoji nur Dekoration, wird von Screenreadern übersprungen)
+    hobbies: [
+        { name: 'Handball', emoji: '🤾' },
+        { name: 'Fitnesstraining', emoji: '🏋️' },
+        { name: 'Segeln', emoji: '⛵' },
+        { name: 'Surfen', emoji: '🏄' },
+        { name: 'Wandern', emoji: '🥾' }
+    ],
     footer: '© 2026 Christoph Bröxkes | IT Consultant'
 };

@@ -77,6 +77,18 @@ test('Daten sind konsistent', async ({ page }) => {
     }
 
     profile.stations.forEach((s) => checkRange(`Station ${s.id}`, s.from, s.to));
+    // Eindeutige IDs für Werdegang, Ausbildung und Eigene Projekte (für die Fenster)
+    for (const [label, list] of [['Werdegang', [...profile.stations, ...profile.studentJobs]], ['Ausbildung', profile.education], ['Eigene Projekte', profile.sideProjects]]) {
+      const seen = new Set();
+      for (const item of list) {
+        if (!item.id) errs.push(`${label}: Eintrag ohne id`);
+        if (seen.has(item.id)) errs.push(`${label}: id "${item.id}" doppelt`);
+        seen.add(item.id);
+        if (item.highlights && !item.highlights.every((x) => typeof x === 'string' && x)) errs.push(`${label} ${item.id}: highlights müssen Texte sein`);
+      }
+    }
+    (profile.stations.find((s) => s.positions) || { positions: [] }).positions.forEach((pos) => checkRange(`Position ${pos.title}`, pos.from, pos.to));
+    profile.hobbies.forEach((hb) => { if (!hb.name || !hb.emoji) errs.push(`Hobby ohne name/emoji`); });
     profile.studentJobs.forEach((s) => checkRange(`Studentisch ${s.title}`, s.from, s.to));
     profile.education.forEach((e) => checkRange(`Ausbildung ${e.degree}`, e.from, e.to));
     profile.certificates.forEach((c) => checkDate(`Zertifikat ${c.name}`, c.date));
@@ -100,7 +112,12 @@ test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblen
 
   // Freigestelltes Bild (transparent) ist geladen und nach dem Effekt voll sichtbar
   const photo = page.locator('.hero-photo');
-  await expect(photo).toHaveAttribute('src', /\.webp$/);
+  await expect(photo).toHaveAttribute('src', 'portrait-freigestellt.webp');
+  // Freigestellt: WebP mit Alphakanal (VP8X-Kopf, Alpha-Flag); kein Ganzkörperbild mehr im Repository
+  const webp = fs.readFileSync(path.join(__dirname, '..', 'portrait-freigestellt.webp'));
+  expect(webp.toString('ascii', 12, 16)).toBe('VP8X');
+  expect(webp[20] & 0x10).toBe(0x10);
+  expect(fs.readdirSync(path.join(__dirname, '..')).filter((f) => /ganzkoerper/i.test(f))).toEqual([]);
   await expect.poll(() => photo.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   await expect(photo).toBeInViewport();
 
@@ -225,15 +242,51 @@ test('Skills: Klick auf Kategorie klappt ihre Skills sortiert mit Haken auf und 
   await expect(cat.locator('.skill').first()).toBeHidden();
 });
 
-test('Diagramm ist nicht mit den Referenzen verknüpft', async ({ page }) => {
+test('Skills sind nicht mit dem Referenzfilter verknüpft', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('#skillGroups [data-action]:not([data-action="toggle-category"])')).toHaveCount(0);
+  // Nur Aufklappen der Kategorien und Fenster „Wo angewendet“ – keine Filteraktionen
+  await expect(page.locator('#skillGroups [data-action]:not([data-action="toggle-category"]):not([data-action="open-skill"])')).toHaveCount(0);
   await expect(page.locator('#skillGroups a')).toHaveCount(0);
   await expect(page.locator('#legend, #chart, #skillCallout')).toHaveCount(0);
   const before = await shownProjectIds(page);
   await page.locator('#skillGroups .skill-cat-btn').first().click();
+  await page.locator('#skillGroups .skill-btn').first().click();
+  await page.keyboard.press('Escape');
   expect(await shownProjectIds(page)).toEqual(before);
   await expect(page.locator('#filterText')).toContainText('Alle Referenzen');
+});
+
+test('Klick auf einen Skill öffnet ein Modal, wo er angewendet wurde', async ({ page }) => {
+  await openPage(page);
+  // Skill mit den meisten Referenzen wählen
+  const { id, used, category } = await page.evaluate(() => {
+    const counts = Object.keys(skillsData).map((key) => [key, projects.filter((p) => p.skills.includes(key))]);
+    counts.sort((a, b) => b[1].length - a[1].length);
+    const [key, list] = counts[0];
+    const newestFirst = [...list].sort((a, b) => b.from.localeCompare(a.from));
+    return { id: key, used: newestFirst.map((p) => p.title), category: skillsData[key].category };
+  });
+  expect(used.length).toBeGreaterThan(0);
+  await page.locator(`#skillGroups .skill-cat[data-category="${category}"] .skill-cat-btn`).click();
+  const button = page.locator(`#skillGroups .skill[data-skill="${id}"] .skill-btn`);
+  await expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+  await button.click();
+
+  const modal = page.locator('#modal');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('#modalTitle')).toHaveText(await page.evaluate((k) => skillsData[k].name, id));
+  // Referenzen mit diesem Skill, neueste zuerst
+  await expect(modal.locator('.modal-link-title')).toHaveText(used);
+  // Grundlage aus skillsData.references (z. B. Berufserfahrung) wird angezeigt
+  const firstRef = await page.evaluate((k) => skillsData[k].references[0], id);
+  if (firstRef) await expect(modal).toContainText(firstRef.title);
+
+  // Klick auf eine Referenz zeigt deren Details im selben Fenster
+  await modal.locator('.modal-link').first().click();
+  await expect(modal.locator('.card-details')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(button).toBeFocused();
 });
 
 test('Referenz-Leerzustand', async ({ page }) => {
@@ -244,20 +297,26 @@ test('Referenz-Leerzustand', async ({ page }) => {
   await expect(page.locator('#refGrid .ref-card')).toHaveCount(0);
 });
 
-test('Stationsfilter: Stationen-Abschnitt, Kombination, Zurücksetzen, Badge', async ({ page }) => {
+test('Stationsfilter: aus dem Werdegang-Fenster, Kombination, Zurücksetzen, Badge', async ({ page }) => {
   await openPage(page);
   const project = await page.evaluate(() => projects[0]);
   const byStation = await page.evaluate((st) => projects.filter((p) => p.station === st).map((p) => p.id), project.station);
   const reset = page.locator('#resetFilters');
   await expect(reset).toBeHidden();
 
-  const station = page.locator(`#stationList [data-station="${project.station}"]`);
-  await expect(station.locator('.station-count')).toHaveText(byStation.length === 1 ? '1 Referenz' : `${byStation.length} Referenzen`);
-  await station.click();
-  await expect(station).toHaveAttribute('aria-pressed', 'true');
+  // Zähler in der Zeitleiste
+  await expect(page.locator(`#stationList .station-count[data-station="${project.station}"]`))
+    .toHaveText(byStation.length === 1 ? '1 Referenz' : `${byStation.length} Referenzen`);
+
+  // Klick auf die Station öffnet das Fenster mit ihren Referenzen und einem Filter-Button
+  await page.locator(`#stationList .timeline-entry[data-id="${project.station}"]`).click();
+  const modal = page.locator('#modal');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('.modal-link')).toHaveCount(byStation.length);
+  await modal.locator('[data-action="show-station-refs"]').click();
+  await expect(modal).toBeHidden();
   expect((await shownProjectIds(page)).sort()).toEqual([...byStation].sort());
   await expect(reset).toBeVisible();
-  // Stationen stehen unter den Referenzen: Klick springt zu den Referenzen
   await expect(page.locator('#referenzenTitle')).toBeFocused();
   await expect(page.locator('#referenzenTitle')).toBeInViewport();
 
@@ -268,19 +327,17 @@ test('Stationsfilter: Stationen-Abschnitt, Kombination, Zurücksetzen, Badge', a
   expect((await shownProjectIds(page)).sort()).toEqual([...both].sort());
   await expect(page.locator('#filterText')).toContainText(' + ');
 
-  // Zurücksetzen hebt beide Filter auf, nicht die Legende
+  // Zurücksetzen hebt beide Filter auf
   await reset.click();
-  await expect(station).toHaveAttribute('aria-pressed', 'false');
   await expect(reset).toBeHidden();
   expect(await shownProjectIds(page)).toHaveLength(await page.evaluate(() => projects.length));
 
   // Stations-Badge auf der Karte setzt denselben Filter (Toggle)
-  const badge = page.locator(`.ref-card[data-project="${project.id}"] .badge`);
-  await badge.click();
-  await expect(station).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator(`.ref-card[data-project="${project.id}"] .badge`)).toHaveAttribute('aria-pressed', 'true');
   await page.locator(`.ref-card[data-project="${project.id}"] .badge`).click();
-  await expect(station).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator(`.ref-card[data-project="${project.id}"] .badge`)).toHaveAttribute('aria-pressed', 'true');
+  expect((await shownProjectIds(page)).sort()).toEqual([...byStation].sort());
+  await page.locator(`.ref-card[data-project="${project.id}"] .badge`).click();
+  await expect(reset).toBeHidden();
 });
 
 test('Skill-Tag in der Karte setzt den Skillfilter und wird hervorgehoben', async ({ page }) => {
@@ -335,44 +392,133 @@ test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await expect(modal).toBeHidden();
 });
 
-test('Lebenslauf-Abschnitte: Zertifikate, Schulungen, Stationen, Ausbildung', async ({ page }) => {
+test('Skill-Fenster: Einträge der Grundlage springen an ihre Stelle auf der Seite', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('#certificateList li')).toHaveCount(await page.evaluate(() => profile.certificates.length));
-  await expect(page.locator('#trainingList li')).toHaveCount(await page.evaluate(() => profile.trainings.length));
-  await expect(page.locator('#trainingList')).toBeVisible();
-  await expect(page.locator('#certificateList')).toContainText('IREB CPRE Foundation Level');
-  await expect(page.locator('#certificateList')).toContainText('04/2024');
+  // Jede Grundlage mit bekanntem Typ muss ein Sprungziel auf der Seite haben
+  const missing = await page.evaluate(() => Object.entries(skillsData).flatMap(([key, skill]) =>
+    (skill.references || []).filter((ref) => {
+      const id = referenceTarget(ref);
+      return !id || !document.getElementById(id);
+    }).map((ref) => `${key}: ${ref.type} ${ref.title} · ${ref.company}`)));
+  expect(missing).toEqual([]);
 
-  await expect(page.locator('#educationList')).toContainText('Christian-Albrechts-Universität zu Kiel · 2020 – 2023 · Nebenfach Informatik');
-  await expect(page.locator('#stationList')).toContainText('adesso SE · Kiel · 07/2023 – 09/2026');
+  // Skill mit Zertifikat in der Grundlage öffnen und dorthin springen
+  const { key, category, cert } = await page.evaluate(() => {
+    const [k, skill] = Object.entries(skillsData).find(([, s]) => (s.references || []).some((r) => r.type === 'cert'));
+    return { key: k, category: skill.category, cert: skill.references.find((r) => r.type === 'cert') };
+  });
+  await page.locator(`#skillGroups .skill-cat[data-category="${category}"] .skill-cat-btn`).click();
+  await page.locator(`#skillGroups .skill[data-skill="${key}"] .skill-btn`).click();
+  const modal = page.locator('#modal');
+  const jump = modal.locator('.modal-jump', { hasText: cert.title });
+  await expect(jump).toBeVisible();
+  const targetId = await jump.getAttribute('data-target');
+  await jump.click();
+  await expect(modal).toBeHidden();
+  const target = page.locator(`#${targetId}`);
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+  await expect(target).toContainText(await page.evaluate((id) => {
+    const i = Number(id.split('-')[1]);
+    return profile.certificates[i].name;
+  }, targetId));
 
-  const students = page.locator('#toggleStudents');
-  await expect(page.locator('#studentList')).toBeHidden();
-  await students.click();
-  await expect(students).toHaveAttribute('aria-expanded', 'true');
-  await expect(students).toHaveText('Studentische Tätigkeiten ausblenden');
-  await expect(page.locator('#studentList li')).toHaveCount(await page.evaluate(() => profile.studentJobs.length + profile.stations.filter((st) => st.student).length));
-  await expect(page.locator('#studentList')).toContainText('Cleverbridge AG · 2016 – 2018');
-  await students.click();
-  await expect(students).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#studentList')).toBeHidden();
+  // Berufserfahrung springt zur Station im Werdegang
+  await page.locator(`#skillGroups .skill[data-skill="${key}"] .skill-btn`).click();
+  const job = modal.locator('.modal-jump[data-target^="station-"]').first();
+  const jobTarget = await job.getAttribute('data-target');
+  await job.click();
+  await expect(page.locator(`#${jobTarget}`)).toBeFocused();
+  await expect(page.locator(`#${jobTarget}`)).toBeInViewport();
 });
 
-test('Studentische Station ist erst nach dem Aufklappen sichtbar und filtert', async ({ page }) => {
+test('Werdegang und Ausbildung als Zeitleiste, Klick öffnet Details aus dem Lebenslauf', async ({ page }) => {
   await openPage(page);
-  const student = await page.evaluate(() => profile.stations.find((st) => st.student));
-  expect(student).toBeTruthy();
-  await expect(page.locator(`#stationList [data-station="${student.id}"]`)).toHaveCount(0);
-  const button = page.locator(`#studentList [data-station="${student.id}"]`);
-  await expect(button).toBeHidden();
+  // Werdegang: alle Stationen (filterbare + weitere), neueste zuerst
+  const expected = await page.evaluate(() => [...profile.stations, ...profile.studentJobs]
+    .sort((a, b) => b.from.localeCompare(a.from)).map((e) => e.id));
+  const shown = await page.locator('#stationList .timeline-entry').evaluateAll((els) => els.map((el) => el.getAttribute('data-id')));
+  expect(shown).toEqual(expected);
+  await expect(page.locator('#stationList .timeline-entry[data-id="adesso"]')).toContainText('adesso SE, Kiel');
+  await expect(page.locator('#stationList .timeline-entry[data-id="adesso"] .tl-date')).toHaveText('07/2023bis 09/2026');
+  await expect(page.locator('#stationList .timeline-entry[data-id="sbroker"] .tl-date')).toHaveText('10/2026heute');
 
-  await page.locator('#toggleStudents').click();
-  await expect(button).toBeVisible();
-  await button.click();
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
-  const expected = await page.evaluate((id) => projects.filter((p) => p.station === id).map((p) => p.id), student.id);
-  expect((await shownProjectIds(page)).sort()).toEqual([...expected].sort());
-  await expect(page.locator('#filterText')).toContainText(student.title);
+  // Station ohne Referenzen (Praktikum) öffnet Fenster mit Stichpunkten, ohne Filter-Button
+  const modal = page.locator('#modal');
+  await page.locator('#stationList .timeline-entry[data-id="dekra"]').click();
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('#modalTitle')).toHaveText('Praktikum Strategisches Marketing');
+  await expect(modal.locator('.modal-bullets li')).toHaveCount(3);
+  await expect(modal.locator('[data-action="show-station-refs"]')).toHaveCount(0);
+  await modal.locator('.modal-close').click();
+  await expect(page.locator('#stationList .timeline-entry[data-id="dekra"]')).toBeFocused();
+
+  // adesso: Stufen im Unternehmen
+  await page.locator('#stationList .timeline-entry[data-id="adesso"]').click();
+  await expect(modal.locator('.modal-rows li')).toHaveCount(2);
+  await expect(modal).toContainText('Associate IT Consultant, Public Sector');
+  await page.keyboard.press('Escape');
+
+  // Ausbildung: Zeitleiste, Fenster mit Masterarbeit
+  await expect(page.locator('#educationList .timeline-entry')).toHaveCount(await page.evaluate(() => profile.education.length));
+  await page.locator('#educationList .timeline-entry[data-id="msc"]').click();
+  await expect(modal.locator('#modalTitle')).toHaveText('M.Sc. Economics');
+  await expect(modal).toContainText('Masterarbeit');
+  await expect(modal).toContainText('Christian-Albrechts-Universität zu Kiel');
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+});
+
+test('Zertifikate und Schulungen als schlichte Listen untereinander, neueste zuerst', async ({ page }) => {
+  await openPage(page);
+  const certs = page.locator('#certificateList li');
+  const trainings = page.locator('#trainingList li');
+  await expect(certs).toHaveCount(await page.evaluate(() => profile.certificates.length));
+  await expect(trainings).toHaveCount(await page.evaluate(() => profile.trainings.length));
+  await expect(page.locator('#certificateList')).toContainText('IREB Certified Professional for Requirements Engineering (FL)');
+
+  // Untereinander: Schulungen beginnen unter den Zertifikaten
+  const certBox = await page.locator('#certificateList').boundingBox();
+  const trainBox = await page.locator('#trainingList').boundingBox();
+  expect(certBox && trainBox && trainBox.y >= certBox.y + certBox.height).toBe(true);
+
+  const dates = await page.locator('#certificateList .dl-date').allInnerTexts();
+  const sortable = dates.map((d) => d.split('/').reverse().join('-'));
+  expect(sortable).toEqual([...sortable].sort().reverse());
+  // schlicht: keine Kästen
+  await expect(page.locator('#zertifikate .panel')).toHaveCount(0);
+});
+
+test('Eigene Projekte untereinander, Klick öffnet ein Modal mit Details', async ({ page }) => {
+  await openPage(page);
+  const entries = page.locator('#sideProjects .sp-entry');
+  await expect(entries).toHaveCount(await page.evaluate(() => profile.sideProjects.length));
+  const first = await entries.nth(0).boundingBox();
+  const second = await entries.nth(1).boundingBox();
+  expect(first && second && second.y >= first.y + first.height - 1).toBe(true);
+
+  const sp = await page.evaluate(() => profile.sideProjects.find((p) => p.details && p.link));
+  const entry = page.locator(`#sideProjects .sp-entry[data-id="${sp.id}"]`);
+  await expect(entry).toHaveAttribute('aria-haspopup', 'dialog');
+  await entry.click();
+  const modal = page.locator('#modal');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('#modalTitle')).toHaveText(sp.title);
+  await expect(modal.locator('.modal-text')).toHaveCount(sp.details.length);
+  await expect(modal.locator('.modal-ext')).toHaveAttribute('href', sp.link.href);
+  await page.keyboard.press('Escape');
+  await expect(entry).toBeFocused();
+});
+
+test('Ausgleich: eigene Kacheln mit Emoji', async ({ page }) => {
+  await openPage(page);
+  const hobbies = await page.evaluate(() => profile.hobbies);
+  const tiles = page.locator('#ausgleich .hobby');
+  await expect(tiles).toHaveCount(hobbies.length);
+  await expect(tiles.locator('.hobby-name')).toHaveText(hobbies.map((h) => h.name));
+  for (const hobby of hobbies) expect(hobby.emoji).toMatch(/\p{Extended_Pictographic}/u);
+  await expect(tiles.first().locator('.hobby-emoji')).toHaveAttribute('aria-hidden', 'true');
+  await expect(tiles.first().locator('.hobby-emoji')).toBeVisible();
 });
 
 test('Layout: nur ein Hauptbereich, Abschnitte in fester Reihenfolge, kein horizontales Scrollen', async ({ page }) => {
@@ -380,7 +526,7 @@ test('Layout: nur ein Hauptbereich, Abschnitte in fester Reihenfolge, kein horiz
   await expect(page.locator('aside, .sidebar, .layout, details')).toHaveCount(0);
   await expect(page.locator('main')).toHaveCount(1);
 
-  const order = ['ueber-mich', 'stationen', 'zertifikate', 'ausbildung', 'referenzen', 'eigene-projekte'];
+  const order = ['ueber-mich', 'stationen', 'zertifikate', 'ausbildung', 'referenzen', 'eigene-projekte', 'ausgleich'];
   expect(await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id))).toEqual(order);
   // Abschnitte stehen untereinander (eine Spalte)
   const boxes = await page.locator('main > section').evaluateAll((els) => els.map((el) => {
@@ -399,9 +545,14 @@ test('Entfernte Elemente sind weg', async ({ page }) => {
   await expect(page.locator('#skillModal')).toHaveCount(0);
   await expect(page.locator('nav, .navbar')).toHaveCount(0);
   expect(await page.evaluate(() => typeof window.referenceIdMap)).toBe('undefined');
-  // keine Emojis im sichtbaren Text
-  const text = await page.locator('body').innerText();
+  // Emojis nur beim Ausgleich, sonst nirgends im sichtbaren Text
+  const text = await page.locator('main').evaluate((el) => {
+    const clone = /** @type {HTMLElement} */ (el.cloneNode(true));
+    clone.querySelectorAll('#hobbies').forEach((node) => node.remove());
+    return clone.textContent || '';
+  });
   expect(text).not.toMatch(/\p{Emoji_Presentation}/u);
+  expect(await page.locator('#start, #topbar').allInnerTexts()).not.toContainEqual(expect.stringMatching(/\p{Emoji_Presentation}/u));
 });
 
 test('Platzhalter-Wächter: data/projects.js enthält keine [Platzhalter]', async ({ page }) => {
