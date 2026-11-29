@@ -11,7 +11,8 @@ Porträt, bündig an rechter und unterer Bühnenkante (der Arm ist im Foto anges
 ausgeblendet) und Textlinks Lebenslauf (PDF), E-Mail, LinkedIn, GitHub. Darunter **ein einziger,
 mittiger Hauptbereich ohne Seitenleiste**, Abschnitte untereinander in dieser Reihenfolge:
 „Über mich“ (Profiltext, Skills), Werdegang (`#stationen`, dezente Zeitleiste: Datum | Punkt auf
-Linie | Titel + Firma, Ort | Kurzinfo; Stationen + `studentJobs` gemeinsam nach Datum),
+Linie | Titel + Firma, Ort | Kurzinfo; studentische Tätigkeiten – `student: true` und alle
+`studentJobs` – erst nach Klick auf „Studentische Tätigkeiten anzeigen“ in einer zweiten Zeitleiste),
 Zertifikate & Schulungen (zwei schlichte Listen untereinander, nach Datum), Ausbildung (Zeitleiste
 wie Werdegang), **Referenzen** (Projekte), Eigene Projekte (schlichte Liste), Ausgleich (Kacheln
 mit Emoji), Footer.
@@ -57,8 +58,10 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `o
   weichem Trennzeichen `­` für lange Wörter, `references` (`type` job/edu/cert/training/hobby,
   `title`, `company`; erscheint im Skill-Fenster, `intensity` wird nicht angezeigt).
 - `profile.stations[]`: filterbare Stationen mit `id`, `title`, `org`, `orgShort`, `location`, `badge`,
-  `from`, `to`; optional `summary`, `highlights[]`, `positions[]` (`title`, `from`, `to`).
-  `profile.studentJobs[]`: nicht filterbare Stationen, gleiche Felder (ohne `badge`).
+  `from`, `to`; optional `summary`, `highlights[]`, `positions[]` (`title`, `from`, `to`),
+  `student: true` (aufklappbare Liste, bleibt filterbar; z. B. Dataport).
+  `profile.studentJobs[]`: nicht filterbare studentische Tätigkeiten, gleiche Felder (ohne `badge`),
+  immer in der aufklappbaren Liste. Ein Sprung aus dem Skill-Fenster dorthin klappt sie auf.
   Inhalte stammen aus `CV_BroexkesC.pdf`.
 - `profile.education[]`: `id`, `degree`, `school`, `location`, `from`, `to`, optional `summary`, `highlights[]`.
 - `profile.sideProjects[]`: `id`, `title`, `description`, `tech[]`, optional `details[]`, `link` (`href`, `text`).

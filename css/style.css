@@ -467,11 +467,21 @@ button {
     display: none;
 }
 
-.timeline {
+.timeline,
+.timeline-toggle {
     --tl-date: 84px;
     --tl-pad: 12px;
     --tl-gap: 20px;
     --tl-dotcol: 24px;
+}
+
+/* „Studentische Tätigkeiten anzeigen“: bündig mit den Titeln der Zeitleiste */
+.timeline-toggle {
+    margin: 4px 0 0 calc(var(--tl-pad) + var(--tl-date) + var(--tl-dotcol) + 2 * var(--tl-gap));
+}
+
+.timeline-toggle + .timeline {
+    margin-top: 4px;
 }
 
 .timeline-entry {
@@ -1459,6 +1469,7 @@ button {
 
     /* Zeitleiste: Kurzinfo unter dem Titel */
     .timeline,
+    .timeline-toggle,
     .date-list {
         --tl-date: 68px;
         --tl-pad: 4px;

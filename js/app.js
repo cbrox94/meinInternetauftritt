@@ -185,11 +185,11 @@ function timelineItem({ action, anchor, id, from, to, title, sub, summary, stati
     );
 }
 
-/** Alle Werdegang-Einträge (filterbare Stationen + weitere), neueste zuerst */
+/** Alle Werdegang-Einträge (filterbare Stationen + studentische Tätigkeiten), neueste zuerst */
 function careerEntries() {
     return [
-        ...profile.stations.map((entry) => ({ ...entry, filterable: true })),
-        ...profile.studentJobs.map((entry) => ({ ...entry, filterable: false }))
+        ...profile.stations.map((entry) => ({ ...entry, filterable: true, student: Boolean(entry.student) })),
+        ...profile.studentJobs.map((entry) => ({ ...entry, filterable: false, student: true }))
     ].sort((a, b) => b.from.localeCompare(a.from));
 }
 
@@ -199,11 +199,21 @@ function findCareerEntry(id) {
 
 /** Lebenslauf-Abschnitte: Werdegang, Zertifikate & Schulungen, Ausbildung */
 function renderCv() {
-    $('#stationList').append(...careerEntries().map((entry) => timelineItem({
+    // Studentische Tätigkeiten erst nach Klick auf den Button darunter
+    const careerItem = (entry) => timelineItem({
         action: 'open-station', anchor: `station-${entry.id}`, id: entry.id, from: entry.from, to: entry.to, title: entry.title,
         sub: [entry.org, entry.location].filter(Boolean).join(', '), summary: entry.summary,
         station: entry.filterable ? entry.id : null
-    })));
+    });
+    const entries = careerEntries();
+    const students = entries.filter((entry) => entry.student);
+    $('#stationList').append(...entries.filter((entry) => !entry.student).map(careerItem));
+    $('#studentList').append(...students.map(careerItem));
+    const toggle = $('#toggleStudents');
+    toggle.dataset.labelShow = `Studentische Tätigkeiten (${students.length}) anzeigen`;
+    toggle.dataset.labelHide = 'Studentische Tätigkeiten ausblenden';
+    toggle.textContent = toggle.dataset.labelShow;
+    toggle.hidden = students.length === 0;
 
     $('#educationList').append(...profile.education.map((edu) => timelineItem({
         action: 'open-education', anchor: `edu-${edu.id}`, id: edu.id, from: edu.from, to: edu.to, title: edu.degree,
@@ -508,6 +518,12 @@ function jumpTo(id) {
     const target = document.getElementById(id);
     if (!target) return;
     closeModal(false);
+    // Liegt das Ziel in einer zugeklappten Liste (studentische Tätigkeiten), diese erst öffnen
+    const hiddenList = target.closest('[hidden]');
+    if (hiddenList) {
+        const toggle = document.querySelector(`[aria-controls="${hiddenList.id}"]`);
+        if (toggle) toggleList(toggle, true);
+    }
     target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
     target.focus({ preventScroll: true });
     target.classList.remove('is-target');
@@ -645,6 +661,15 @@ function render() {
     }
 }
 
+/** Aufklappliste umschalten (oder mit force gezielt öffnen/schließen) */
+function toggleList(button, force) {
+    const list = document.getElementById(button.getAttribute('aria-controls'));
+    const expanded = force === undefined ? button.getAttribute('aria-expanded') !== 'true' : force;
+    list.hidden = !expanded;
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = expanded ? button.dataset.labelHide : button.dataset.labelShow;
+}
+
 /** Zu den Referenzen scrollen und den Fokus auf deren Überschrift setzen */
 function showReferences() {
     const title = $('#referenzenTitle');
@@ -668,6 +693,9 @@ function handleClick(event) {
             closeModal(false);
             setState({ station: target.dataset.station });
             showReferences();
+            break;
+        case 'toggle-list':
+            toggleList(target);
             break;
         case 'jump-to':
             jumpTo(target.dataset.target);
