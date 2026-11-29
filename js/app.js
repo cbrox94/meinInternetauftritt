@@ -2,7 +2,7 @@
 // Daten: data/profile.js (profile), data/skills.js (skillsData, categories), data/projects.js (projects)
 
 // Zentraler Zustand der Referenz-Filter
-const state = { skill: null, station: null, openProjects: new Set() };
+const state = { skill: null, station: null };
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -96,6 +96,20 @@ function pinIcon() {
     return svg;
 }
 
+/** Haken-Symbol für die Skills (Inline-SVG, Farbe per CSS) */
+function checkIcon() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'check-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M5 12.5l4.5 4.5L19 7.5');
+    svg.append(path);
+    return svg;
+}
+
 // ==========================================================================
 // Statische Bereiche (einmalig beim Laden)
 // ==========================================================================
@@ -115,7 +129,7 @@ function renderHero() {
         h('p', { class: 'hero-location' }, pinIcon(), profile.location),
         h('div', { class: 'hero-actions' },
             h('a', { class: 'hero-btn hero-btn-primary hero-next', href: '#ueber-mich', text: 'Über mich' }),
-            h('a', { class: 'hero-btn', href: `mailto:${profile.contact.email}`, text: 'Kontakt' })
+            h('button', { type: 'button', class: 'hero-btn', 'aria-haspopup': 'dialog', data: { action: 'open-contact' } }, 'Kontakt')
         )
     );
 
@@ -129,11 +143,14 @@ function renderHero() {
     }
 }
 
-/** Kontakt unter dem Profiltext: kleines Porträt + Textlinks */
-function renderContact() {
+/** Kopfleiste (nach der Startseite sticky): Porträt, Name, Lebenslauf und Kontakt als Textlinks */
+function renderTopbar() {
     const { contact, cv } = profile;
-    $('#contact').append(
-        h('img', { class: 'portrait', src: profile.photo, alt: `Porträt ${profile.name}`, width: 56, height: 56 }),
+    $('#topbarInner').append(
+        h('a', { class: 'topbar-id', href: '#start', title: 'Zur Startseite' },
+            h('img', { class: 'portrait', src: profile.photo, alt: `Porträt ${profile.name}`, width: 40, height: 40 }),
+            h('span', { class: 'topbar-name', text: profile.name })
+        ),
         h('ul', { class: 'contact', 'aria-label': 'Kontakt' },
             h('li', {}, h('a', { class: 'cv-download', href: cv.href, download: cv.download, text: 'Lebenslauf (PDF)' })),
             h('li', {}, h('a', { href: `mailto:${contact.email}`, text: 'E-Mail' })),
@@ -198,11 +215,11 @@ function renderCv() {
 }
 
 /** Skills: zuerst nur die Kategorien als Balken (Summe der Scores relativ zur größten
-    Kategorie); Klick klappt die Skills der Kategorie darunter auf (Länge relativ zum höchsten Score) */
+    Kategorie); Klick klappt die Skills der Kategorie darunter auf – dort ohne Bewertung,
+    nur mit grünem Haken (Reihenfolge weiterhin nach Score) */
 function renderSkills() {
     const totals = categoryTotals();
     const maxTotal = Math.max(...Object.values(totals));
-    const maxScore = Math.max(...Object.values(skillsData).map((skill) => skill.score));
     const bar = (width, color, cls) => h('span', { class: `skill-track ${cls}`, 'aria-hidden': 'true' },
         h('span', { class: 'skill-fill', style: `background: ${color}`, data: { width } })
     );
@@ -223,13 +240,8 @@ function renderSkills() {
             ),
             h('ul', { class: 'skill-list', id: listId, hidden: true },
                 skills.map(([id, skill]) => h('li', { class: 'skill', data: { skill: id } },
-                    h('span', { class: 'skill-name', text: skill.label || skill.name }),
-                    h('span', {
-                        class: 'skill-track', role: 'meter', 'aria-label': skill.name,
-                        'aria-valuemin': 0, 'aria-valuemax': maxScore, 'aria-valuenow': skill.score
-                    },
-                        h('span', { class: 'skill-fill', style: `background: ${cat.color}`, data: { width: (skill.score / maxScore) * 100 } })
-                    )
+                    checkIcon(),
+                    h('span', { class: 'skill-name', text: skill.label || skill.name })
                 ))
             )
         );
@@ -259,23 +271,20 @@ function growSkills() {
     observer.observe($('#skillGroups'));
 }
 
-/** Kategorie auf-/zuklappen; Skill-Balken wachsen beim Öffnen */
+/** Kategorie auf-/zuklappen */
 function toggleCategory(button) {
     const list = document.getElementById(button.getAttribute('aria-controls'));
     const expanded = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(expanded));
     button.closest('.skill-cat').classList.toggle('is-open', expanded);
     list.hidden = !expanded;
-    const fills = list.querySelectorAll('.skill-fill');
-    if (expanded) growBars(fills);
-    else fills.forEach((fill) => { fill.style.width = ''; });
 }
 
 function renderStatic() {
     renderHero();
 
     $('#profil').append(...profile.intro.map((text) => h('p', { text })));
-    renderContact();
+    renderTopbar();
     renderSkills();
     renderCv();
 
@@ -302,14 +311,7 @@ function setupToggleList(selector, labelShow, labelHide) {
 
 function projectCard(project) {
     const station = findStation(project.station);
-    const open = state.openProjects.has(project.id);
-    const detailsId = `details-${project.id}`;
-    const details = [
-        ['Ausgangslage', project.situation],
-        ['Aufgaben', project.tasks],
-        ['Ergebnis', project.result],
-        ['Team', project.team]
-    ].filter(([, value]) => value);
+    const details = projectDetails(project);
 
     return h('article', { class: 'ref-card', data: { project: project.id } },
         h('div', { class: 'card-top' },
@@ -329,15 +331,88 @@ function projectCard(project) {
                 data: { action: 'pick-skill', skill: id, focusKey: `tag:${project.id}:${id}` }
             }, skillsData[id].name))
         ),
-        details.length ? [
-            h('button', {
-                type: 'button', class: 'text-btn details-toggle', 'aria-expanded': String(open), 'aria-controls': detailsId,
-                data: { action: 'toggle-details', project: project.id, focusKey: `details:${project.id}` }
-            }, open ? 'Weniger anzeigen' : 'Details anzeigen'),
-            h('dl', { class: 'card-details', id: detailsId, hidden: !open },
-                details.map(([label, value]) => [h('dt', { text: label }), h('dd', { text: value })])
-            )
-        ] : null
+        details.length ? h('button', {
+            type: 'button', class: 'text-btn details-toggle', 'aria-haspopup': 'dialog',
+            data: { action: 'open-details', project: project.id, focusKey: `details:${project.id}` }
+        }, 'Details anzeigen') : null
+    );
+}
+
+/** Optionale Detailfelder einer Referenz (leere entfallen) */
+function projectDetails(project) {
+    return [
+        ['Ausgangslage', project.situation],
+        ['Aufgaben', project.tasks],
+        ['Ergebnis', project.result],
+        ['Team', project.team]
+    ].filter(([, value]) => value);
+}
+
+// ==========================================================================
+// Modal (natives <dialog>: Fokusfalle, Esc schließt)
+// ==========================================================================
+
+let modalOpener = null;
+
+function openModal(eyebrow, title, ...body) {
+    const modal = $('#modal');
+    modalOpener = document.activeElement;
+    $('#modalEyebrow').textContent = eyebrow;
+    $('#modalTitle').textContent = title;
+    $('#modalBody').replaceChildren(...body.flat(Infinity).filter(Boolean));
+    modal.showModal();
+    $('#modalBody').scrollTop = 0;
+    document.body.classList.add('modal-open');
+}
+
+function closeModal() {
+    const modal = $('#modal');
+    if (modal.open) modal.close();
+}
+
+function onModalClose() {
+    document.body.classList.remove('modal-open');
+    // Fokus zurück auf das auslösende Element (Karten werden ggf. neu gezeichnet)
+    const key = modalOpener && modalOpener.dataset ? modalOpener.dataset.focusKey : null;
+    const target = key ? document.querySelector(`[data-focus-key="${key}"]`) : modalOpener;
+    if (target && target.isConnected) target.focus({ preventScroll: true });
+    modalOpener = null;
+}
+
+function openDetails(id) {
+    const project = projects.find((p) => p.id === id);
+    const station = findStation(project.station);
+    openModal(
+        `${station.badge} · ${formatRange(project.from, project.to)}`,
+        project.title,
+        h('p', { class: 'modal-meta', text: [project.context, project.role].filter(Boolean).join(' · ') }),
+        project.summary ? h('p', { class: 'modal-summary', text: project.summary }) : null,
+        h('dl', { class: 'card-details' },
+            projectDetails(project).map(([label, value]) => [h('dt', { text: label }), h('dd', { text: value })])
+        ),
+        h('ul', { class: 'modal-tags', 'aria-label': 'Skills' },
+            project.skills.map((skill) => h('li', { text: skillsData[skill].name }))
+        )
+    );
+}
+
+function openContact() {
+    const { contact } = profile;
+    const option = (href, label, value, external) => h('li', {},
+        h('a', {
+            class: 'contact-option', href,
+            target: external ? '_blank' : null, rel: external ? 'noopener noreferrer' : null
+        },
+            h('span', { class: 'contact-label', text: label }),
+            h('span', { class: 'contact-value', text: value })
+        )
+    );
+    openModal('Kontakt', profile.name,
+        h('ul', { class: 'contact-options' },
+            option(`mailto:${contact.email}`, 'E-Mail', contact.email, false),
+            option(contact.linkedin, 'LinkedIn', 'Profil auf LinkedIn', true),
+            option(contact.github, 'GitHub', contact.github.replace(/^https:\/\//, ''), true)
+        )
     );
 }
 
@@ -416,21 +491,22 @@ function handleClick(event) {
             break;
         case 'pick-station':
             setState({ station: state.station === target.dataset.station ? null : target.dataset.station });
-            // Stationen stehen unter den Referenzen: dorthin springen, damit das Ergebnis sichtbar ist
+            // Stationen stehen über den Referenzen: dorthin springen, damit das Ergebnis sichtbar ist
             if (target.closest('#stationen')) showReferences();
             break;
         case 'reset-filters':
             setState({ skill: null, station: null });
             $('#referenzenTitle').focus({ preventScroll: true });
             break;
-        case 'toggle-details': {
-            const openProjects = new Set(state.openProjects);
-            const id = target.dataset.project;
-            if (openProjects.has(id)) openProjects.delete(id);
-            else openProjects.add(id);
-            setState({ openProjects });
+        case 'open-details':
+            openDetails(target.dataset.project);
             break;
-        }
+        case 'open-contact':
+            openContact();
+            break;
+        case 'close-modal':
+            closeModal();
+            break;
         case 'toggle-list':
             toggleList(target);
             break;
@@ -443,6 +519,10 @@ function handleClick(event) {
 function init() {
     renderStatic();
     document.addEventListener('click', handleClick);
+    const modal = $('#modal');
+    modal.addEventListener('close', onModalClose);
+    // Klick auf den abgedunkelten Hintergrund schließt
+    modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
     render();
     growSkills();
 }

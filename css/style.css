@@ -26,6 +26,8 @@
     --hero-ink: #ffffff;
     --hero-muted: #a8c9bc;
 
+    --topbar-h: 64px;
+
     --font: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -245,10 +247,12 @@ button {
     padding: 0 22px;
     border: 1.5px solid rgba(255, 255, 255, 0.55);
     border-radius: 999px;
+    background: none;
     font-size: 14px;
     font-weight: 600;
     color: var(--hero-ink);
     text-decoration: none;
+    cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
@@ -344,10 +348,10 @@ button {
     margin-top: 88px;
 }
 
-/* Sprungziele nicht direkt an den oberen Rand kleben */
+/* Sprungziele nicht unter der Kopfleiste verstecken */
 .section,
 .section-first {
-    scroll-margin-top: 32px;
+    scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
 .section-note {
@@ -370,19 +374,46 @@ button {
 }
 
 /* ==========================================================================
-   Kontakt (unter dem Profiltext): Porträt + Textlinks
+   Kopfleiste: klebt nach der Startseite oben (Porträt, Name, Kontakt-Textlinks)
    ========================================================================== */
-.contact-row {
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-top: 24px;
+    justify-content: space-between;
+    gap: 12px 24px;
+    max-width: 1100px;
+    min-height: var(--topbar-h);
+    margin: 0 auto;
+    padding: 0 40px;
+}
+
+.topbar-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.topbar-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .portrait {
     flex-shrink: 0;
-    width: 56px;
-    height: 56px;
+    width: 40px;
+    height: 40px;
     object-fit: cover;
     border-radius: 50%;
 }
@@ -670,22 +701,37 @@ button {
 }
 
 .skill-cat .skill-list {
-    padding: 4px 0 22px 16px;
+    padding: 2px 0 22px;
 }
 
+/* Einzelne Skills: nur Haken + Name, ohne Bewertung */
 .skill-list {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    gap: 10px 24px;
 }
 
 .skill {
-    display: grid;
-    gap: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.check-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    fill: none;
+    stroke: var(--accent-2);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .skill-name {
-    font-size: 13px;
-    line-height: 1.3;
+    font-size: 14px;
+    line-height: 1.4;
     hyphens: manual;
 }
 
@@ -825,11 +871,156 @@ button {
     margin: -6px 0 -10px;
 }
 
+/* ==========================================================================
+   Modal (Referenz-Details, Kontakt)
+   ========================================================================== */
+.modal {
+    width: min(680px, calc(100% - 32px));
+    max-height: min(85vh, 860px);
+    max-height: min(85svh, 860px);
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 64px rgba(2, 42, 32, 0.28);
+    overflow: hidden;
+}
+
+.modal[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.modal::backdrop {
+    background: rgba(2, 42, 32, 0.55);
+}
+
+/* Seite dahinter nicht mitscrollen */
+.modal-open {
+    overflow: hidden;
+}
+
+.modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 24px 16px 28px;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.modal-title {
+    margin-top: 4px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* Schließen-Kreuz aus zwei Linien */
+.modal-close {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin: -6px -8px 0 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+.modal-close::before,
+.modal-close::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--muted);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.modal-close::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.modal-close:hover {
+    background: var(--ground);
+}
+
+.modal-body {
+    display: grid;
+    gap: 18px;
+    padding: 20px 28px 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.modal-meta {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.modal-summary {
+    font-size: 15px;
+}
+
+.modal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.modal-tags li {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--ground);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.contact-options {
+    display: grid;
+    gap: 10px;
+}
+
+.contact-option {
+    display: grid;
+    gap: 2px;
+    min-height: 44px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.contact-option:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.contact-label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.contact-value {
+    font-size: 13px;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+}
+
 .card-details {
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr);
     gap: 8px 16px;
-    padding-top: 14px;
+    padding-top: 18px;
     border-top: 1px solid var(--line-soft);
     font-size: 14px;
 }
@@ -913,6 +1104,10 @@ button {
    Tablet & Mobil (≤ 1024px)
    ========================================================================== */
 @media (max-width: 1024px) {
+    .topbar-inner {
+        padding: 0 24px;
+    }
+
     .main {
         padding: 48px 24px 32px;
     }
@@ -933,6 +1128,40 @@ button {
 
 /* Smartphones: Bild bleibt links, schmaler; Texte kompakter */
 @media (max-width: 600px) {
+    /* Kopfleiste: nur Porträt + Links, eng gesetzt */
+    :root {
+        --topbar-h: 56px;
+    }
+
+    .topbar-inner {
+        gap: 10px;
+        padding: 0 12px;
+    }
+
+    .topbar-name {
+        display: none;
+    }
+
+    .portrait {
+        width: 34px;
+        height: 34px;
+    }
+
+    .topbar .contact {
+        flex-wrap: nowrap;
+        gap: 0 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .modal-head {
+        padding: 20px 16px 14px 20px;
+    }
+
+    .modal-body {
+        padding: 18px 20px 24px;
+    }
+
     /* Startseite: Text oben, Person darunter */
     .hero {
         padding: 8px;

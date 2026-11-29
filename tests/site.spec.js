@@ -125,12 +125,43 @@ test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblen
   await expect(page.locator('#ueber-mich')).toBeInViewport();
 });
 
-test('Kontakt unter „Über mich“ als einfache Textlinks', async ({ page }) => {
+test('Kopfleiste: Porträt und Kontakt-Textlinks, nach der Startseite immer sichtbar', async ({ page }) => {
   await openPage(page);
-  const links = page.locator('#ueber-mich .contact a');
+  const topbar = page.locator('#topbar');
+  const links = topbar.locator('.contact a');
   await expect(links).toHaveText(['Lebenslauf (PDF)', 'E-Mail', 'LinkedIn', 'GitHub']);
-  await expect(page.locator('#contact .btn')).toHaveCount(0);
+  await expect(topbar.locator('.btn')).toHaveCount(0);
   await expect(links.nth(1)).toHaveAttribute('href', /^mailto:/);
+  await expect(topbar.locator('img.portrait')).toHaveAttribute('alt', 'Porträt Christoph Bröxkes');
+
+  // Auf der Startseite steht die Kopfleiste unterhalb der Bühne
+  const heroBottom = await page.locator('#start').evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await topbar.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(heroBottom - 1);
+
+  // Weiter unten klebt sie oben und bleibt sichtbar, Links passen in die Leiste
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, document.body.scrollHeight); });
+  await expect.poll(() => topbar.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(0, 0);
+  await expect(topbar).toBeInViewport();
+  for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 1 });
+});
+
+test('Kontakt-Button der Startseite öffnet ein Modal mit Mail, LinkedIn und GitHub', async ({ page }) => {
+  await openPage(page);
+  const button = page.locator('#start .hero-btn', { hasText: 'Kontakt' });
+  await expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+  await button.click();
+  const modal = page.locator('#modal');
+  await expect(modal).toBeVisible();
+  const options = modal.locator('.contact-option');
+  await expect(options.locator('.contact-label')).toHaveText(['E-Mail', 'LinkedIn', 'GitHub']);
+  await expect(options.nth(0)).toHaveAttribute('href', /^mailto:/);
+  await expect(options.nth(1)).toHaveAttribute('href', /linkedin\.com/);
+  await expect(options.nth(2)).toHaveAttribute('href', /github\.com/);
+
+  // Esc schließt, Fokus zurück auf den Button
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(button).toBeFocused();
 });
 
 test('Skills: zuerst nur Kategoriebalken in fester Reihenfolge, Länge aus Score-Summen', async ({ page }) => {
@@ -163,7 +194,7 @@ test('Skills: zuerst nur Kategoriebalken in fester Reihenfolge, Länge aus Score
   }
 });
 
-test('Skills: Klick auf Kategorie klappt ihre Skills sortiert auf und wieder zu', async ({ page }) => {
+test('Skills: Klick auf Kategorie klappt ihre Skills sortiert mit Haken auf und wieder zu', async ({ page }) => {
   await openPage(page);
   const key = 'data';
   const cat = page.locator(`#skillGroups .skill-cat[data-category="${key}"]`);
@@ -172,24 +203,20 @@ test('Skills: Klick auf Kategorie klappt ihre Skills sortiert auf und wieder zu'
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
 
   const expected = await page.evaluate((k) => {
-    const max = Math.max(...Object.values(skillsData).map((s) => s.score));
     return Object.entries(skillsData)
       .filter(([, s]) => s.category === k)
       .sort((a, b) => b[1].score - a[1].score)
-      .map(([id, s]) => ({ id, ratio: s.score / max, score: s.score }));
+      .map(([id]) => ({ id }));
   }, key);
   const shown = await cat.locator('.skill').evaluateAll((els) => els.map((el) => el.getAttribute('data-skill')));
   expect(shown).toEqual(expected.map((s) => s.id));
   await expect(cat.locator('.skill').first()).toBeVisible();
 
-  // Balkenlänge des ersten Skills = score / höchster Score
-  const skill = cat.locator(`.skill[data-skill="${expected[0].id}"]`);
-  await expect.poll(async () => {
-    const track = await skill.locator('.skill-track').boundingBox();
-    const fill = await skill.locator('.skill-fill').boundingBox();
-    return track && fill ? fill.width / track.width : 0;
-  }).toBeCloseTo(expected[0].ratio, 2);
-  await expect(skill.locator('.skill-track')).toHaveAttribute('aria-valuenow', String(expected[0].score));
+  // Einzelne Skills ohne Bewertung: grüner Haken statt Balken/Punkten
+  await expect(cat.locator('.skill .check-icon')).toHaveCount(expected.length);
+  await expect(cat.locator('.skill .check-icon').first()).toBeVisible();
+  await expect(cat.locator('.skill-list .skill-track, .skill-list [role="meter"]')).toHaveCount(0);
+  await expect(cat.locator('.skill').first()).toHaveText(await page.evaluate((id) => skillsData[id].label || skillsData[id].name, expected[0].id));
 
   // Andere Kategorien bleiben zu; erneuter Klick klappt zu
   await expect(page.locator('#skillGroups .skill-cat-btn[aria-expanded="true"]')).toHaveCount(1);
@@ -274,21 +301,38 @@ test('Skill-Tag in der Karte setzt den Skillfilter und wird hervorgehoben', asyn
   await expect(page.locator('#resetFilters')).toBeHidden();
 });
 
-test('Details einer Referenz auf- und zuklappen', async ({ page }) => {
+test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await openPage(page);
   const card = page.locator('#refGrid .ref-card').first();
+  const id = await card.getAttribute('data-project');
+  const project = await page.evaluate((pid) => projects.find((p) => p.id === pid), id);
   const toggle = card.locator('.details-toggle');
-  const details = card.locator('.card-details');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(details).toBeHidden();
+  await expect(toggle).toHaveText('Details anzeigen');
+  await expect(toggle).toHaveAttribute('aria-haspopup', 'dialog');
+  // Keine Details mehr in der Karte selbst
+  await expect(card.locator('.card-details')).toHaveCount(0);
+
+  const modal = page.locator('#modal');
+  await expect(modal).toBeHidden();
   await toggle.click();
-  await expect(card.locator('.details-toggle')).toHaveAttribute('aria-expanded', 'true');
-  await expect(card.locator('.details-toggle')).toHaveText('Weniger anzeigen');
-  await expect(details).toBeVisible();
-  await expect(details.locator('dt').first()).toBeVisible();
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('#modalTitle')).toHaveText(project.title);
+  await expect(modal.locator('.card-details dt').first()).toBeVisible();
+  if (project.situation) await expect(modal.locator('.card-details')).toContainText(project.situation);
+  await expect(modal.locator('.modal-tags li')).toHaveCount(project.skills.length);
+  // Seite dahinter scrollt nicht mit
+  await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+
+  // Schließen-Button schließt, Fokus zurück auf „Details anzeigen“
+  await modal.locator('.modal-close').click();
+  await expect(modal).toBeHidden();
+  await expect(card.locator('.details-toggle')).toBeFocused();
+
+  // Klick auf den Hintergrund schließt ebenfalls
   await card.locator('.details-toggle').click();
-  await expect(card.locator('.details-toggle')).toHaveAttribute('aria-expanded', 'false');
-  await expect(details).toBeHidden();
+  await expect(modal).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(modal).toBeHidden();
 });
 
 test('Lebenslauf-Abschnitte: Zertifikate, Schulungen, Stationen, Ausbildung', async ({ page }) => {
@@ -336,7 +380,7 @@ test('Layout: nur ein Hauptbereich, Abschnitte in fester Reihenfolge, kein horiz
   await expect(page.locator('aside, .sidebar, .layout, details')).toHaveCount(0);
   await expect(page.locator('main')).toHaveCount(1);
 
-  const order = ['ueber-mich', 'referenzen', 'zertifikate', 'stationen', 'ausbildung', 'eigene-projekte'];
+  const order = ['ueber-mich', 'stationen', 'zertifikate', 'ausbildung', 'referenzen', 'eigene-projekte'];
   expect(await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id))).toEqual(order);
   // Abschnitte stehen untereinander (eine Spalte)
   const boxes = await page.locator('main > section').evaluateAll((els) => els.map((el) => {

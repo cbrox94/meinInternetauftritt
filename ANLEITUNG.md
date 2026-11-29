@@ -21,7 +21,7 @@ data/projects.js      DEINE INHALTE: Referenzen (Projekte)
 js/app.js             Programmlogik: liest die Daten und baut daraus die Seite
 ganzkoerper-freigestellt.webp   Bild auf der Startseite (freigestellt, transparenter Hintergrund)
 ganzkoerper.jpg       Originalfoto, aus dem das freigestellte Bild erzeugt wurde
-Portrait.jpg          kleines Bild neben den Kontaktlinks unter „Über mich“
+Portrait.jpg          kleines Bild in der Kopfleiste
 CV_BroexkesC.pdf      Lebenslauf zum Download
 tests/site.spec.js    automatische Tests
 ```
@@ -32,7 +32,7 @@ tests/site.spec.js    automatische Tests
 2. Danach lädt er nacheinander `data/profile.js`, `data/skills.js`, `data/projects.js` –
    das sind einfache Listen mit deinen Inhalten.
 3. Zum Schluss läuft `js/app.js` und füllt die leeren Bereiche mit den Inhalten aus den
-   Datendateien. Datumsangaben, Zähler („4 Referenzen“), Sortierung und Balkenlängen
+   Datendateien. Datumsangaben, Zähler („4 Referenzen“), Sortierung und Balkenlängen der Kategorien
    werden dabei **automatisch berechnet**.
 
 **Aufbau der Seite von oben nach unten:**
@@ -40,16 +40,18 @@ tests/site.spec.js    automatische Tests
 | Bereich | Was du siehst | Woher die Inhalte kommen |
 |---|---|---|
 | Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Bild rechts daneben | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
-| Über mich | Kurzbeschreibung, kleines Foto mit Kontaktlinks, Skills mit Balken | `profile.intro`, `profile.photo`, `profile.contact`, `profile.cv`, `skillsData`, `categories` |
-| Referenzen | Projektkarten, filterbar nach Station und Skill | `projects` |
+| Kopfleiste | Kleines Foto, Name, Lebenslauf (PDF), E-Mail, LinkedIn, GitHub – bleibt nach der Startseite beim Scrollen oben stehen | `profile.photo`, `profile.name`, `profile.cv`, `profile.contact` |
+| Über mich | Kurzbeschreibung, Skills: je Kategorie ein Balken, aufgeklappt die einzelnen Skills mit grünem Haken | `profile.intro`, `skillsData`, `categories` |
+| Werdegang | Berufliche Stationen mit Zähler „N Referenzen“, aufklappbar die studentischen Tätigkeiten | `profile.stations`, `profile.studentJobs` |
 | Zertifikate & Schulungen | Zwei Listen mit Datum | `profile.certificates`, `profile.trainings` |
-| Stationen | Berufliche Stationen mit Zähler „N Referenzen“, aufklappbar die studentischen Tätigkeiten | `profile.stations`, `profile.studentJobs` |
 | Ausbildung | Studienabschlüsse | `profile.education` |
+| Referenzen | Projektkarten, filterbar nach Station und Skill; „Details anzeigen“ öffnet ein Fenster (Modal) | `projects` |
 | Eigene Projekte, Ausgleich, Footer | Kacheln, Hobbys, Copyright | `profile.sideProjects`, `profile.hobbies`, `profile.footer` |
 
 Es gibt keine Seitenleiste: alle Bereiche stehen untereinander in einer Spalte.
+Der Button „Kontakt“ auf der Startseite öffnet ein Fenster mit E-Mail, LinkedIn und GitHub.
 
-**Filter:** Ein Klick auf eine Station im Abschnitt „Stationen“ (die Seite springt dann zu den Referenzen), auf das Stations-Etikett einer Karte
+**Filter:** Ein Klick auf eine Station im Abschnitt „Werdegang“ (die Seite springt dann zu den Referenzen), auf das Stations-Etikett einer Karte
 oder auf einen Skill in einer Karte filtert die Referenzen. Das Skill-Diagramm unter
 „Über mich“ ist nur Anzeige und hat keine Verbindung zu den Referenzen.
 
@@ -120,7 +122,7 @@ Datei: `data/profile.js`, ganz oben:
 ### 3.3 Neue Station im Lebenslauf hinzufügen
 
 Datei: `data/profile.js`, Liste `stations`. Die Reihenfolge in der Liste ist die Reihenfolge
-im Abschnitt „Stationen“ – die neueste Station also **oben** einfügen.
+im Abschnitt „Werdegang“ – die neueste Station also **oben** einfügen.
 
 ```js
     stations: [
@@ -163,7 +165,7 @@ das neueste Projekt zuerst.
         context: 'Finanzdienstleister, Vertrieb',
         role: 'Business Analyst',
         summary: 'Ein bis zwei Sätze, die auf der Karte immer sichtbar sind.',
-        situation: 'Ausgangslage (optional, erscheint unter „Details anzeigen“).',
+        situation: 'Ausgangslage (optional, erscheint im Fenster „Details anzeigen“).',
         tasks: 'Meine Aufgaben (optional).',
         result: 'Ergebnis (optional).',
         team: 'Team und Umfeld (optional).',
@@ -180,7 +182,7 @@ das neueste Projekt zuerst.
 | `context` | ja | Branche / Umfeld (anonymisiert) |
 | `role` | ja | deine Rolle |
 | `summary` | ja | Kurzbeschreibung auf der Karte |
-| `situation`, `tasks`, `result`, `team` | nein | Details zum Aufklappen; weglassen oder `''` = nicht angezeigt |
+| `situation`, `tasks`, `result`, `team` | nein | Details im Fenster „Details anzeigen“; weglassen oder `''` = nicht angezeigt |
 | `skills` | ja | Liste von Skill-Kennungen aus `data/skills.js` (die Schlüssel in Anführungszeichen, z. B. `'python'`) |
 
 Die Zähler „N Referenzen“ bei den Stationen und die Filter ergeben sich automatisch.
@@ -202,8 +204,9 @@ Datei: `data/skills.js`. Einen Block in die Liste `skillsData` einfügen:
 ```
 
 - `category`: eine der Kategorien unten in der Datei: `reqeng`, `data`, `pm`, `tech`.
-- `score`: Gewichtung. Die Balkenlänge ist relativ zum höchsten Score aller Skills; innerhalb
-  einer Kategorie wird absteigend sortiert.
+- `score`: Gewichtung. Wird beim einzelnen Skill nicht angezeigt (dort nur ein Haken), bestimmt
+  aber die Reihenfolge innerhalb der Kategorie (absteigend) und die Länge des Kategoriebalkens
+  (Summe der Scores der Kategorie).
 - `label` (optional): bei sehr langen Wörtern eine Variante mit Trennstelle, z. B.
   `label: 'Anforderungs­management'`.
 - `references`: nur eine Notiz für dich, warum der Score so ist – wird nicht angezeigt.

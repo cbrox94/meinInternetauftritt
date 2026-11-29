@@ -9,7 +9,7 @@ const profile = {
     location: 'Frankfurt am Main',
     // Startseite: freigestelltes Ganzkörperbild (transparenter Hintergrund, Original: ganzkoerper.jpg)
     heroPhoto: 'ganzkoerper-freigestellt.webp',
-    photo: 'Portrait.jpg',          // kleines Bild neben den Kontaktlinks („Über mich“)
+    photo: 'Portrait.jpg',          // kleines Bild in der Kopfleiste
     cv: { href: 'CV_BroexkesC.pdf', download: 'CV_Christoph_Broexkes.pdf' },
     contact: {
         email: 'christoph.broexkes@yahoo.de',
