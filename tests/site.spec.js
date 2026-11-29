@@ -113,7 +113,13 @@ test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblen
   await expect.poll(() => photo.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   await expect(photo).toBeInViewport();
 
-  // Desktop: Name links neben dem Bild, Claim rechts; Mobil: Name über dem Bild
+  // Name normal geschrieben (keine Umwandlung in Kleinbuchstaben)
+  await expect(hero.locator('.hero-name')).toHaveCSS('text-transform', 'none');
+  // Keine Begrüßung, kein Claim, keine Kennzahlen
+  await expect(hero.locator('.hero-hello, .hero-claim, .hero-stats')).toHaveCount(0);
+  await expect(hero).not.toContainText('Hallo, ich bin');
+
+  // Desktop: Name links neben dem Bild; Mobil: Name über dem Bild
   const img = await photo.boundingBox();
   const name = await hero.locator('.hero-name').boundingBox();
   expect(img && name).toBeTruthy();
@@ -121,27 +127,11 @@ test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblen
     expect(name.y + name.height <= img.y + 1).toBe(true);
   } else {
     expect(name.x < img.x).toBe(true);
-    const claim = await hero.locator('.hero-claim').boundingBox();
-    expect(claim && claim.x >= img.x + img.width * 0.5).toBe(true);
   }
 
   // Link führt zu „Über mich“
   await hero.locator('.hero-next').click();
   await expect(page.locator('#ueber-mich')).toBeInViewport();
-});
-
-test('Startseite: Kennzahlen werden aus den Daten berechnet', async ({ page }) => {
-  await openPage(page);
-  const values = await page.locator('#heroStats .hero-stat-value').allTextContents();
-  const expected = await page.evaluate(() => [
-    `${experienceYears()}+`, String(projects.length), String(profile.certificates.length), String(profile.trainings.length)
-  ]);
-  expect(values).toEqual(expected);
-  // Berufserfahrung: volle Jahre seit der ersten nicht-studentischen Station
-  const years = await page.evaluate(() => [experienceYears(new Date(2026, 5, 1)), experienceYears(new Date(2026, 6, 1))]);
-  const start = await page.evaluate(() => profile.stations.filter((s) => !s.student).map((s) => s.from).sort()[0]);
-  expect(start).toBe('2023-07');
-  expect(years).toEqual([2, 3]);
 });
 
 test('Kontakt in der Randspalte als einfache Textlinks', async ({ page }) => {

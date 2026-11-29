@@ -9,8 +9,6 @@ const profile = {
     location: 'Frankfurt am Main',
     // Startseite: freigestelltes Ganzkörperbild (transparenter Hintergrund, Original: ganzkoerper.jpg)
     heroPhoto: 'ganzkoerper-freigestellt.webp',
-    // Startseite rechts neben dem Bild; \n = Zeilenumbruch
-    claim: 'Anforderungen verstehen.\nLösungen gestalten.',
     photo: 'Portrait.jpg',          // kleines Bild in der Randspalte
     cv: { href: 'CV_BroexkesC.pdf', download: 'CV_Christoph_Broexkes.pdf' },
     contact: {

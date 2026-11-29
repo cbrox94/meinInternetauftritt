@@ -39,7 +39,7 @@ tests/site.spec.js    automatische Tests
 
 | Bereich | Was du siehst | Woher die Inhalte kommen |
 |---|---|---|
-| Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Bild in der Mitte, Claim rechts, Kennzahlen darunter | `profile.name`, `profile.roles`, `profile.location`, `profile.claim`, `profile.heroPhoto`; Kennzahlen werden berechnet |
+| Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Bild rechts daneben | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
 | Randspalte (links, auf dem Handy oben) | Kleines Foto, Kontaktlinks, Stationen, Ausbildung, Zertifikate | `profile` (Kontakt, Stationen, Ausbildung, Zertifikate, Schulungen) |
 | Über mich | Kurzbeschreibung und Skills mit Balken | `profile.intro`, `skillsData`, `categories` |
 | Referenzen | Projektkarten, filterbar nach Station und Skill | `projects` |
@@ -91,7 +91,7 @@ Der erste Absatz erscheint etwas dunkler, alle weiteren etwas heller.
 Einen dritten Absatz fügst du hinzu, indem du nach dem zweiten ein Komma setzt und eine
 weitere Zeile in Anführungszeichen ergänzt.
 
-### 3.2 Startseite ändern (Rollen, Ort, Claim, Bild)
+### 3.2 Startseite ändern (Rollen, Ort, Bild)
 
 Datei: `data/profile.js`, ganz oben:
 
@@ -100,17 +100,11 @@ Datei: `data/profile.js`, ganz oben:
     roles: ['IT-Consultant', 'Economist', 'Teamplayer'],
     location: 'Frankfurt am Main',
     heroPhoto: 'ganzkoerper-freigestellt.webp',
-    claim: 'Anforderungen verstehen.\nLösungen gestalten.',
     photo: 'Portrait.jpg',
 ```
 
-- `name`: erscheint auf der Startseite groß und in Kleinbuchstaben, je Wort eine Zeile.
+- `name`: erscheint auf der Startseite groß, je Wort eine Zeile.
 - `roles`: die Zeile unter dem Namen (mit Punkt getrennt). Sie erscheint auch klein in der Randspalte.
-- `claim`: der Spruch rechts neben dem Bild. `\n` erzeugt einen Zeilenumbruch, die zweite Zeile
-  wird hellgrün. Auf Tablet und Handy wird der Claim aus Platzgründen ausgeblendet.
-- **Kennzahlen** unter der Startseite (Jahre Berufserfahrung, Referenzen, Zertifikate,
-  Weiterbildungen) musst du nicht pflegen: Sie werden automatisch aus deinen Daten berechnet.
-  Die Berufserfahrung zählt volle Jahre seit Beginn deiner ersten Station (ohne studentische).
 - **Bild tauschen:** Das Startseitenbild muss **freigestellt** sein (Person ohne Hintergrund,
   transparent), sonst sieht man ein Rechteck auf dem grünen Hintergrund. So geht's:
   1. Hintergrund entfernen, z. B. mit einem kostenlosen Online-Werkzeug zum Freistellen

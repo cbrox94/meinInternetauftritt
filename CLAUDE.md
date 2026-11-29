@@ -5,8 +5,8 @@ Statische Seite ohne Build-Schritt und ohne Framework, veröffentlicht über
 **GitHub Pages direkt vom Branch `main`** – alles, was auf `main` landet, ist sofort live.
 
 Aufbau: oben eine bildschirmfüllende **Startseite** (Hero: dunkelgrüne Bühne mit Lichtschein,
-freigestelltes Ganzkörperbild in der Mitte, links „Hallo, ich bin“ + großer Name in
-Kleinbuchstaben, Rollen, Ort, Buttons, rechts ein Claim; darunter eine Kennzahlen-Leiste). Darunter links eine (auf Desktop sticky)
+links großer Name, Rollen, Ort mit Stecknadel und zwei Buttons, rechts daneben das freigestellte
+Ganzkörperbild; bewusst ohne Begrüßung, Claim oder Kennzahlen). Darunter links eine (auf Desktop sticky)
 **Randspalte** mit kleinem Kopf, Kontakt als Textlinks und kompaktem Lebenslauf, rechts der
 **Hauptbereich** mit „Über mich“ (Profiltext + Skills als schmale Balken je Kategorie),
 **Referenzen** (Projekte), Eigenen Projekten, Ausgleich und Footer. Ab ≤ 1024px einspaltig,
@@ -21,7 +21,7 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 |---|---|
 | `index.html` | Nur das statische Gerüst (Container mit IDs); alle Inhalte rendert `js/app.js` |
 | `css/style.css` | Komplettes Styling; Design-Tokens als Custom Properties in `:root`; Breakpoints ≤1024px und ≤600px |
-| `data/profile.js` | `profile`: Name, Rollen (`roles`), Ort, Claim (`claim`), Bilder (`heroPhoto`, `photo`), Kontakt, Profiltext, Stationen, studentische Tätigkeiten, Ausbildung, Zertifikate, Schulungen, Eigene Projekte, Hobbies, Footer |
+| `data/profile.js` | `profile`: Name, Rollen (`roles`), Ort, Bilder (`heroPhoto`, `photo`), Kontakt, Profiltext, Stationen, studentische Tätigkeiten, Ausbildung, Zertifikate, Schulungen, Eigene Projekte, Hobbies, Footer |
 | `data/skills.js` | `skillsData` (Skills mit `category`-Key und `score`), `categories` (Name, Farbe; Reihenfolge = Anzeige) |
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
 | `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
@@ -56,11 +56,8 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `t
 - Startseite: Effekt per CSS-Klasse `hero-ready` am `body`, gesetzt sobald das Bild geladen ist
   (Lichtschein glimmt auf, Person steigt auf, Texte folgen); bei `prefers-reduced-motion` ohne Animation.
   Farben über die Tokens `--hero-*` in `:root`. Der radiale Lichtschein `.hero-glow` ist die einzige
-  gewollte Ausnahme von „keine Verlaufsflächen“. Bildhöhe ist so begrenzt, dass Bühne +
-  Kennzahlen genau einen Bildschirm füllen; ≤ 1024px ohne Claim, ≤ 600px Text über dem Bild.
-- Kennzahlen (`heroStats()`) werden berechnet: Jahre Berufserfahrung (`experienceYears()`, volle
-  Jahre seit der ersten nicht-studentischen Station), Anzahl Referenzen, Zertifikate, Schulungen.
-  Keine Zahlen von Hand eintragen.
+  gewollte Ausnahme von „keine Verlaufsflächen“. Bildhöhe ist so begrenzt, dass die Bühne genau
+  einen Bildschirm füllt; ≤ 600px steht der Text über dem Bild.
 - Skills („Über mich“): je Kategorie (Reihenfolge aus `categories`) eine Liste, absteigend nach
   Score; Balkenlänge = Score relativ zum höchsten Score aller Skills, wächst beim ersten
   Sichtbarwerden. **Keine Breiten von Hand ins HTML schreiben.** Die Skills sind reine Anzeige
@@ -102,7 +99,7 @@ npm run check      # HTML-Lint (htmlhint) + Playwright-Tests
 ```
 
 Die Tests prüfen u. a.: keine JS-Fehler, keine fehlenden Dateien, Datenkonsistenz (Stationen,
-Skills, Kategorien, eindeutige IDs, Datumsformat), Startseite (Aufbau, Effekt, berechnete Kennzahlen), Kontakt als
+Skills, Kategorien, eindeutige IDs, Datumsformat), Startseite (Aufbau, Effekt), Kontakt als
 Textlinks, Skill-Gruppierung und Balkenlängen aus Scores, Skill- und Stationsfilter, Details-Toggle, Aufklapplisten/Akkordeons, sticky Randspalte, kein horizontales
 Scrollen, keine Platzhalter in `data/projects.js`. Neue Features bekommen einen passenden Test
 in `tests/site.spec.js`. Tests nie abschalten oder überspringen, um grün zu werden.
