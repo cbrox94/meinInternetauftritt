@@ -60,7 +60,7 @@ const projects = [
         tasks: 'Power-BI-Dashboard mit allen relevanten KPIs aufgebaut: Umsatz, Anzahl der Abrufe, Netzwerkpflege und Status, welcher Abruf sich in welcher Phase befindet. Darauf aufbauend eine wöchentliche Reporting-Mail an den Endkunden als Power-Automate-Flow umgesetzt – mit fälligen und bald fälligen Rechnungen sowie dem Phasenstand aller Abrufe. Ein weiterer Flow erinnert interne Projektleitende wöchentlich an anstehende Deadlines und an fehlende Angaben in der Datenbasis (MS Lists / Excel). Zusätzlich ein Flow, der alle Mails im PMO-Postfach regelbasiert oder mittels KI kategorisiert und je nach Kategorie automatisch weiterverarbeitet.',
         result: 'Zentrale KPI-Sicht für die Steuerung, wöchentliche Berichte für Endkunde und Projektleitende ohne manuellen Aufwand und ein Postfach, dessen Eingänge automatisch sortiert und teilweise direkt bearbeitet werden.',
         team: 'PMO des Rahmenvertrags; Datenbasis in MS Lists und Excel',
-        skills: ['reporting', 'powerbi', 'prozessauto', 'excel', 'prompt']
+        skills: ['reporting', 'powerbi', 'prozessauto', 'prompt']
     },
     {
         id: 'ozg-reporting-nutzungsanalyse',
@@ -74,6 +74,6 @@ const projects = [
         tasks: 'Mitarbeit im Kompetenzteam Reporting des PMO; Fortschrittsreports für Gremien auf Managementebene; Evaluierung und Sicherung der Datenqualität auf SharePoint; Anbindung verschiedener Online-Dienste an Matomo Analytics und Auswertung des Nutzerverhaltens.',
         result: 'Für die angebundenen Online-Dienste wurde messbar, wie oft sie aufgerufen werden, wie lange Nutzende im Durchschnitt auf den einzelnen Seiten der Antragsstrecken verweilen und wie oft – und an welcher Stelle der Antragsstrecke genau – sie den Antrag vorzeitig abbrechen.',
         team: 'PMO-Kompetenzteam Reporting',
-        skills: ['reporting', 'matomo', 'sharepoint', 'excel']
+        skills: ['reporting', 'matomo', 'sharepoint']
     }
 ];

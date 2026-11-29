@@ -69,16 +69,6 @@ const skillsData = {
         ]
     },
     // Data & Analytics
-    'excel': {
-        name: 'MS Excel',
-        category: 'data',
-        score: 9,
-        references: [
-            { type: 'job', title: 'Werkstudent Dataport', company: 'Dataport AöR', intensity: 3 },
-            { type: 'job', title: 'Praktikum', company: 'DEKRA SE', intensity: 3 },
-            { type: 'job', title: 'Werkstudent', company: 'Cleverbridge AG', intensity: 3 }
-        ]
-    },
     'python': {
         name: 'Python',
         category: 'data',
