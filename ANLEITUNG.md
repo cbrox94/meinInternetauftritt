@@ -21,7 +21,7 @@ data/projects.js      DEINE INHALTE: Referenzen (Projekte)
 js/app.js             Programmlogik: liest die Daten und baut daraus die Seite
 ganzkoerper-freigestellt.webp   Bild auf der Startseite (freigestellt, transparenter Hintergrund)
 ganzkoerper.jpg       Originalfoto, aus dem das freigestellte Bild erzeugt wurde
-Portrait.jpg          kleines Bild in der Randspalte
+Portrait.jpg          kleines Bild neben den Kontaktlinks unter „Über mich“
 CV_BroexkesC.pdf      Lebenslauf zum Download
 tests/site.spec.js    automatische Tests
 ```
@@ -40,12 +40,16 @@ tests/site.spec.js    automatische Tests
 | Bereich | Was du siehst | Woher die Inhalte kommen |
 |---|---|---|
 | Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Bild rechts daneben | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
-| Randspalte (links, auf dem Handy oben) | Kleines Foto, Kontaktlinks, Stationen, Ausbildung, Zertifikate | `profile` (Kontakt, Stationen, Ausbildung, Zertifikate, Schulungen) |
-| Über mich | Kurzbeschreibung und Skills mit Balken | `profile.intro`, `skillsData`, `categories` |
+| Über mich | Kurzbeschreibung, kleines Foto mit Kontaktlinks, Skills mit Balken | `profile.intro`, `profile.photo`, `profile.contact`, `profile.cv`, `skillsData`, `categories` |
 | Referenzen | Projektkarten, filterbar nach Station und Skill | `projects` |
+| Zertifikate & Schulungen | Zwei Listen mit Datum | `profile.certificates`, `profile.trainings` |
+| Stationen | Berufliche Stationen mit Zähler „N Referenzen“, aufklappbar die studentischen Tätigkeiten | `profile.stations`, `profile.studentJobs` |
+| Ausbildung | Studienabschlüsse | `profile.education` |
 | Eigene Projekte, Ausgleich, Footer | Kacheln, Hobbys, Copyright | `profile.sideProjects`, `profile.hobbies`, `profile.footer` |
 
-**Filter:** Ein Klick auf eine Station in der Randspalte, auf das Stations-Etikett einer Karte
+Es gibt keine Seitenleiste: alle Bereiche stehen untereinander in einer Spalte.
+
+**Filter:** Ein Klick auf eine Station im Abschnitt „Stationen“ (die Seite springt dann zu den Referenzen), auf das Stations-Etikett einer Karte
 oder auf einen Skill in einer Karte filtert die Referenzen. Das Skill-Diagramm unter
 „Über mich“ ist nur Anzeige und hat keine Verbindung zu den Referenzen.
 
@@ -104,7 +108,7 @@ Datei: `data/profile.js`, ganz oben:
 ```
 
 - `name`: erscheint auf der Startseite groß, je Wort eine Zeile.
-- `roles`: die Zeile unter dem Namen (mit Punkt getrennt). Sie erscheint auch klein in der Randspalte.
+- `roles`: die Zeile unter dem Namen (mit Punkt getrennt).
 - **Bild tauschen:** Das Startseitenbild muss **freigestellt** sein (Person ohne Hintergrund,
   transparent), sonst sieht man ein Rechteck auf dem grünen Hintergrund. So geht's:
   1. Hintergrund entfernen, z. B. mit einem kostenlosen Online-Werkzeug zum Freistellen
@@ -116,7 +120,7 @@ Datei: `data/profile.js`, ganz oben:
 ### 3.3 Neue Station im Lebenslauf hinzufügen
 
 Datei: `data/profile.js`, Liste `stations`. Die Reihenfolge in der Liste ist die Reihenfolge
-in der Randspalte – die neueste Station also **oben** einfügen.
+im Abschnitt „Stationen“ – die neueste Station also **oben** einfügen.
 
 ```js
     stations: [
@@ -129,7 +133,7 @@ in der Randspalte – die neueste Station also **oben** einfügen.
 | `id` | interne Kennung, wird von Referenzen verwendet (z. B. `'neuefirma'`) |
 | `title` | Jobtitel |
 | `org` | voller Firmenname |
-| `orgShort` | Kurzname, steht in der Randspalte |
+| `orgShort` | Kurzname (z. B. bei studentischen Stationen) |
 | `location` | Ort |
 | `badge` | Text des Etiketts auf den Referenzkarten |
 | `from`, `to` | Zeitraum `'JJJJ-MM'`; `to: null` = aktuell |
@@ -179,7 +183,7 @@ das neueste Projekt zuerst.
 | `situation`, `tasks`, `result`, `team` | nein | Details zum Aufklappen; weglassen oder `''` = nicht angezeigt |
 | `skills` | ja | Liste von Skill-Kennungen aus `data/skills.js` (die Schlüssel in Anführungszeichen, z. B. `'python'`) |
 
-Die Zähler „N Referenzen“ in der Randspalte und die Filter ergeben sich automatisch.
+Die Zähler „N Referenzen“ bei den Stationen und die Filter ergeben sich automatisch.
 
 **Welche Skill-Kennungen gibt es?** In `data/skills.js` steht vor jedem Skill der Schlüssel,
 z. B. `'stakeholder': { name: 'Stakeholder Management', … }` → Kennung `'stakeholder'`.

@@ -19,87 +19,81 @@
         </div>
     </header>
 
-    <div class="layout">
-        <!-- Randspalte: Kopf + kompakter Lebenslauf (Inhalte aus data/profile.js) -->
-        <aside class="sidebar" aria-label="Profil und Lebenslauf">
-            <div class="side-head" id="sideHead"></div>
+    <main class="main">
+        <!-- Über mich: Profiltext, Kontakt, Skills -->
+        <section class="section-first" id="ueber-mich" aria-labelledby="ueberMichTitle">
+            <p class="eyebrow">Über mich</p>
+            <h2 class="section-title" id="ueberMichTitle">Wer ich bin</h2>
+            <div class="intro" id="profil"></div>
+            <div class="contact-row" id="contact"></div>
 
-            <details class="side-group" id="groupStations">
-                <summary class="side-summary">
-                    <span class="side-title">Stationen</span>
-                    <span class="side-note">Klick filtert Referenzen</span>
-                    <span class="side-meta" id="metaStations"></span>
-                </summary>
-                <div class="side-body">
-                    <ul class="station-list" id="stationList"></ul>
+            <div class="skills" id="kompetenzen" aria-labelledby="kompetenzenTitle">
+                <h3 class="skills-title" id="kompetenzenTitle">Skills</h3>
+                <div class="skill-groups" id="skillGroups"></div>
+            </div>
+        </section>
+
+        <!-- Referenzen -->
+        <section class="section" id="referenzen" aria-labelledby="referenzenTitle">
+            <div class="refs-head">
+                <div>
+                    <p class="eyebrow">Projekte</p>
+                    <h2 class="section-title" id="referenzenTitle" tabindex="-1">Referenzen</h2>
+                    <p class="filter-text" id="filterText" aria-live="polite"></p>
+                </div>
+                <button type="button" class="btn btn-secondary" id="resetFilters" data-action="reset-filters" hidden>Filter zurücksetzen</button>
+            </div>
+            <div class="ref-grid" id="refGrid"></div>
+            <p class="ref-empty" id="refEmpty" hidden>Zu dieser Auswahl gibt es noch keine Referenz.</p>
+        </section>
+
+        <!-- Zertifikate & Schulungen -->
+        <section class="section" id="zertifikate" aria-labelledby="zertifikateTitle">
+            <p class="eyebrow">Weiterbildung</p>
+            <h2 class="section-title" id="zertifikateTitle">Zertifikate &amp; Schulungen</h2>
+            <div class="cv-columns">
+                <div>
+                    <h3 class="list-title">Zertifikate</h3>
+                    <ul class="panel row-list" id="certificateList"></ul>
+                </div>
+                <div>
+                    <h3 class="list-title">Schulungen</h3>
+                    <ul class="panel row-list" id="trainingList"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stationen (filtern die Referenzen) -->
+        <section class="section" id="stationen" aria-labelledby="stationenTitle">
+            <p class="eyebrow">Werdegang</p>
+            <h2 class="section-title" id="stationenTitle">Stationen</h2>
+            <p class="section-note">Ein Klick auf eine Station zeigt die zugehörigen Referenzen.</p>
+            <div class="panel">
+                <ul class="station-list" id="stationList"></ul>
+                <div class="panel-foot">
                     <button type="button" class="text-btn" id="toggleStudents" data-action="toggle-list" aria-expanded="false" aria-controls="studentList"></button>
                     <ul class="sub-list" id="studentList" hidden></ul>
                 </div>
-            </details>
+            </div>
+        </section>
 
-            <details class="side-group" id="groupCertificates">
-                <summary class="side-summary">
-                    <span class="side-title">
-                        <span class="only-desktop">Zertifikate</span>
-                        <span class="only-mobile">Zertifikate &amp; Schulungen</span>
-                    </span>
-                    <span class="side-meta" id="metaCertificates"></span>
-                </summary>
-                <div class="side-body">
-                    <ul class="row-list" id="certificateList"></ul>
-                    <button type="button" class="text-btn" id="toggleTrainings" data-action="toggle-list" aria-expanded="false" aria-controls="trainingList"></button>
-                    <ul class="sub-list row-list" id="trainingList" hidden></ul>
-                </div>
-            </details>
+        <!-- Ausbildung -->
+        <section class="section" id="ausbildung" aria-labelledby="ausbildungTitle">
+            <p class="eyebrow">Studium</p>
+            <h2 class="section-title" id="ausbildungTitle">Ausbildung</h2>
+            <ul class="panel plain-list" id="educationList"></ul>
+        </section>
 
-            <details class="side-group" id="groupEducation">
-                <summary class="side-summary">
-                    <span class="side-title">Ausbildung</span>
-                    <span class="side-meta" id="metaEducation"></span>
-                </summary>
-                <div class="side-body">
-                    <ul class="plain-list" id="educationList"></ul>
-                </div>
-            </details>
-        </aside>
+        <!-- Eigene Projekte & Ausgleich -->
+        <section class="section" id="eigene-projekte" aria-labelledby="eigeneProjekteTitle">
+            <p class="eyebrow">Nebenbei</p>
+            <h2 class="section-title" id="eigeneProjekteTitle">Eigene Projekte</h2>
+            <ul class="side-projects" id="sideProjects"></ul>
+            <p class="balance" id="balance"></p>
+        </section>
 
-        <main class="main">
-            <!-- Über mich: Profiltext + Kompetenzen -->
-            <section class="section-first" id="ueber-mich" aria-labelledby="ueberMichTitle">
-                <p class="eyebrow">Über mich</p>
-                <h2 class="section-title" id="ueberMichTitle">Wer ich bin</h2>
-                <div class="intro" id="profil"></div>
-
-                <div class="skills" id="kompetenzen" aria-labelledby="kompetenzenTitle">
-                    <h3 class="skills-title" id="kompetenzenTitle">Skills</h3>
-                    <div class="skill-groups" id="skillGroups"></div>
-                </div>
-            </section>
-
-            <!-- Referenzen -->
-            <section class="section" id="referenzen" aria-labelledby="referenzenTitle">
-                <div class="refs-head">
-                    <div>
-                        <p class="eyebrow">Projekte</p>
-                        <h2 class="section-title" id="referenzenTitle" tabindex="-1">Referenzen</h2>
-                        <p class="filter-text" id="filterText" aria-live="polite"></p>
-                    </div>
-                    <button type="button" class="btn btn-secondary" id="resetFilters" data-action="reset-filters" hidden>Filter zurücksetzen</button>
-                </div>
-                <div class="ref-grid" id="refGrid"></div>
-                <p class="ref-empty" id="refEmpty" hidden>Zu dieser Auswahl gibt es noch keine Referenz.</p>
-            </section>
-
-            <!-- Eigene Projekte & Ausgleich -->
-            <section class="section" id="eigene-projekte" aria-labelledby="eigeneProjekteTitle">
-                <h2 class="section-title section-title-sm" id="eigeneProjekteTitle">Eigene Projekte</h2>
-                <ul class="side-projects" id="sideProjects"></ul>
-                <p class="balance" id="balance"></p>
-            </section>
-
-            <footer class="footer" id="footer"></footer>
-        </main>
-    </div>
+        <footer class="footer" id="footer"></footer>
+    </main>
 
     <script src="data/profile.js"></script>
     <script src="data/skills.js"></script>

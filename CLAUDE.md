@@ -6,11 +6,12 @@ Statische Seite ohne Build-Schritt und ohne Framework, veröffentlicht über
 
 Aufbau: oben eine bildschirmfüllende **Startseite** (Hero: dunkelgrüne Bühne mit Lichtschein,
 links großer Name, Rollen, Ort mit Stecknadel und zwei Buttons, rechts daneben das freigestellte
-Ganzkörperbild; bewusst ohne Begrüßung, Claim oder Kennzahlen). Darunter links eine (auf Desktop sticky)
-**Randspalte** mit kleinem Kopf, Kontakt als Textlinks und kompaktem Lebenslauf, rechts der
-**Hauptbereich** mit „Über mich“ (Profiltext + Skills als schmale Balken je Kategorie),
-**Referenzen** (Projekte), Eigenen Projekten, Ausgleich und Footer. Ab ≤ 1024px einspaltig,
-die Randspalte wird zum Kopfbereich mit Akkordeons (Name/Foto dort ausgeblendet, stehen im Hero).
+Ganzkörperbild; bewusst ohne Begrüßung, Claim oder Kennzahlen). Darunter **ein einziger, mittiger
+Hauptbereich ohne Seitenleiste**, Abschnitte untereinander in dieser Reihenfolge: „Über mich“
+(Profiltext, kleines Porträt mit Kontakt als Textlinks, Skills als schmale Balken je Kategorie),
+**Referenzen** (Projekte), Zertifikate & Schulungen (zwei Listen, ≤ 600px untereinander),
+Stationen (filtern die Referenzen; Klick springt zu den Referenzen), Ausbildung, Eigene Projekte
+mit Ausgleich, Footer.
 
 Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` – bei
 Änderungen am Datenmodell mit aktualisieren.
@@ -26,7 +27,7 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
 | `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
 | `ganzkoerper-freigestellt.webp` | Startseitenbild, freigestellt (transparent), aus `ganzkoerper.jpg` erzeugt |
-| `ganzkoerper.jpg`, `Portrait.jpg`, `CV_BroexkesC.pdf` | Original des Startseitenbilds, Randspaltenfoto, Lebenslauf-Download |
+| `ganzkoerper.jpg`, `Portrait.jpg`, `CV_BroexkesC.pdf` | Original des Startseitenbilds, Porträt neben dem Kontakt, Lebenslauf-Download |
 | `ANLEITUNG.md` | Pflegeanleitung für Menschen (Architektur, Einträge pflegen, veröffentlichen) |
 | `tests/site.spec.js` | Playwright-Tests (Desktop + Mobil) |
 
@@ -64,8 +65,8 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `t
   und **nicht** mit den Referenzen verknüpft.
 - **Zähler „N Referenzen“ an den Stationen werden aus `projects[*].station` berechnet**
   (unter Berücksichtigung des aktiven Skillfilters).
-- Klick auf einen Skill-Tag in einer Karte bzw. eine Station (Randspalte oder Badge) toggelt
-  den jeweiligen Filter. „Filter zurücksetzen“ setzt Skill + Station zurück.
+- Klick auf einen Skill-Tag in einer Karte bzw. eine Station (Abschnitt „Stationen“ oder Badge) toggelt
+  den jeweiligen Filter; ein Klick im Abschnitt „Stationen“ scrollt zu den Referenzen. „Filter zurücksetzen“ setzt Skill + Station zurück.
 
 ## Typische Änderungen
 
@@ -100,7 +101,7 @@ npm run check      # HTML-Lint (htmlhint) + Playwright-Tests
 
 Die Tests prüfen u. a.: keine JS-Fehler, keine fehlenden Dateien, Datenkonsistenz (Stationen,
 Skills, Kategorien, eindeutige IDs, Datumsformat), Startseite (Aufbau, Effekt), Kontakt als
-Textlinks, Skill-Gruppierung und Balkenlängen aus Scores, Skill- und Stationsfilter, Details-Toggle, Aufklapplisten/Akkordeons, sticky Randspalte, kein horizontales
+Textlinks, Skill-Gruppierung und Balkenlängen aus Scores, Skill- und Stationsfilter, Details-Toggle, Lebenslauf-Abschnitte, Abschnittsreihenfolge in einer Spalte, kein horizontales
 Scrollen, keine Platzhalter in `data/projects.js`. Neue Features bekommen einen passenden Test
 in `tests/site.spec.js`. Tests nie abschalten oder überspringen, um grün zu werden.
 
