@@ -6,9 +6,9 @@ Persönliche Portfolio-Website von Christoph Bröxkes – IT Consultant, Economi
 
 Statische Seite (HTML, CSS, JavaScript) ohne Build-Schritt, veröffentlicht über GitHub Pages
 vom Branch `main`. Die Startseite zeigt Bild, Name und Rollen; darunter folgen „Über mich“
-mit Kurzbeschreibung und Skills sowie die Projekt-Referenzen. Ein Klick auf eine Station in der
-Randspalte oder auf einen Skill in einer Referenzkarte filtert die Referenzen.
-Der Lebenslauf (Stationen, Ausbildung, Zertifikate, Schulungen) steht kompakt in der Randspalte.
+mit Kurzbeschreibung und Skills sowie die Projekt-Referenzen. Danach folgen in einer Spalte
+Zertifikate & Schulungen, Stationen, Ausbildung und Eigene Projekte. Ein Klick auf eine Station
+oder auf einen Skill in einer Referenzkarte filtert die Referenzen.
 
 **Inhalte selbst pflegen:** siehe [`ANLEITUNG.md`](ANLEITUNG.md) – Aufbau der Seite, neue
 Referenzen und Stationen, Kurzbeschreibung ändern, veröffentlichen.

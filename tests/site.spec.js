@@ -19,15 +19,6 @@ async function openPage(page) {
   return problems;
 }
 
-/** Öffnet auf Mobil das Akkordeon einer Randspalten-Gruppe (Desktop: immer offen). */
-async function openGroup(page, id) {
-  const group = page.locator(`#${id}`);
-  if (!(await group.evaluate((el) => /** @type {HTMLDetailsElement} */ (el).open))) {
-    await group.locator('summary').click();
-  }
-  await expect(group).toHaveAttribute('open', '');
-}
-
 /** IDs der angezeigten Referenzkarten */
 function shownProjectIds(page) {
   return page.locator('#refGrid .ref-card').evaluateAll((cards) => cards.map((c) => c.getAttribute('data-project')));
@@ -134,11 +125,11 @@ test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblen
   await expect(page.locator('#ueber-mich')).toBeInViewport();
 });
 
-test('Kontakt in der Randspalte als einfache Textlinks', async ({ page }) => {
+test('Kontakt unter „Über mich“ als einfache Textlinks', async ({ page }) => {
   await openPage(page);
-  const links = page.locator('.sidebar .contact a');
+  const links = page.locator('#ueber-mich .contact a');
   await expect(links).toHaveText(['Lebenslauf (PDF)', 'E-Mail', 'LinkedIn', 'GitHub']);
-  await expect(page.locator('.sidebar .btn')).toHaveCount(0);
+  await expect(page.locator('#contact .btn')).toHaveCount(0);
   await expect(links.nth(1)).toHaveAttribute('href', /^mailto:/);
 });
 
@@ -226,20 +217,22 @@ test('Referenz-Leerzustand', async ({ page }) => {
   await expect(page.locator('#refGrid .ref-card')).toHaveCount(0);
 });
 
-test('Stationsfilter: Randspalte, Kombination, Zurücksetzen, Badge', async ({ page }) => {
+test('Stationsfilter: Stationen-Abschnitt, Kombination, Zurücksetzen, Badge', async ({ page }) => {
   await openPage(page);
   const project = await page.evaluate(() => projects[0]);
   const byStation = await page.evaluate((st) => projects.filter((p) => p.station === st).map((p) => p.id), project.station);
   const reset = page.locator('#resetFilters');
   await expect(reset).toBeHidden();
 
-  await openGroup(page, 'groupStations');
   const station = page.locator(`#stationList [data-station="${project.station}"]`);
   await expect(station.locator('.station-count')).toHaveText(byStation.length === 1 ? '1 Referenz' : `${byStation.length} Referenzen`);
   await station.click();
   await expect(station).toHaveAttribute('aria-pressed', 'true');
   expect((await shownProjectIds(page)).sort()).toEqual([...byStation].sort());
   await expect(reset).toBeVisible();
+  // Stationen stehen unter den Referenzen: Klick springt zu den Referenzen
+  await expect(page.locator('#referenzenTitle')).toBeFocused();
+  await expect(page.locator('#referenzenTitle')).toBeInViewport();
 
   // Kombination mit Skill-Filter (über Skill-Tag der Karte)
   const skill = project.skills[0];
@@ -298,52 +291,33 @@ test('Details einer Referenz auf- und zuklappen', async ({ page }) => {
   await expect(details).toBeHidden();
 });
 
-test('Aufklapplisten und Akkordeons in der Randspalte', async ({ page, isMobile }) => {
+test('Lebenslauf-Abschnitte: Zertifikate, Schulungen, Stationen, Ausbildung', async ({ page }) => {
   await openPage(page);
-  const groups = ['groupStations', 'groupCertificates', 'groupEducation'];
-  // Reihenfolge in der Randspalte: Stationen, Zertifikate, Ausbildung
-  expect(await page.locator('.sidebar .side-group').evaluateAll((els) => els.map((el) => el.id))).toEqual(groups);
-  for (const id of groups) {
-    const open = await page.locator(`#${id}`).evaluate((el) => /** @type {HTMLDetailsElement} */ (el).open);
-    expect(open).toBe(!isMobile);
-  }
+  await expect(page.locator('#certificateList li')).toHaveCount(await page.evaluate(() => profile.certificates.length));
+  await expect(page.locator('#trainingList li')).toHaveCount(await page.evaluate(() => profile.trainings.length));
+  await expect(page.locator('#trainingList')).toBeVisible();
+  await expect(page.locator('#certificateList')).toContainText('IREB CPRE Foundation Level');
+  await expect(page.locator('#certificateList')).toContainText('04/2024');
 
-  await openGroup(page, 'groupStations');
+  await expect(page.locator('#educationList')).toContainText('Christian-Albrechts-Universität zu Kiel · 2020 – 2023 · Nebenfach Informatik');
+  await expect(page.locator('#stationList')).toContainText('adesso SE · Kiel · 07/2023 – 09/2026');
+
   const students = page.locator('#toggleStudents');
   await expect(page.locator('#studentList')).toBeHidden();
   await students.click();
   await expect(students).toHaveAttribute('aria-expanded', 'true');
+  await expect(students).toHaveText('Studentische Tätigkeiten ausblenden');
   await expect(page.locator('#studentList li')).toHaveCount(await page.evaluate(() => profile.studentJobs.length + profile.stations.filter((st) => st.student).length));
   await expect(page.locator('#studentList')).toContainText('Cleverbridge AG · 2016 – 2018');
   await students.click();
   await expect(students).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#studentList')).toBeHidden();
-
-  await openGroup(page, 'groupEducation');
-  await expect(page.locator('#educationList')).toContainText('CAU Kiel · 2020 – 2023 · Nebenfach Informatik');
-
-  await openGroup(page, 'groupCertificates');
-  await expect(page.locator('#certificateList li')).toHaveCount(4);
-  const trainings = page.locator('#toggleTrainings');
-  await expect(trainings).toHaveText('Weitere Schulungen (7) anzeigen');
-  await trainings.click();
-  await expect(trainings).toHaveAttribute('aria-expanded', 'true');
-  await expect(trainings).toHaveText('Schulungen ausblenden');
-  await expect(page.locator('#trainingList li')).toHaveCount(7);
-  await expect(page.locator('#trainingList')).toBeVisible();
-
-  if (isMobile) {
-    // Akkordeon wieder zuklappen
-    await page.locator('#groupStations summary').click();
-    await expect(page.locator('#stationList')).toBeHidden();
-  }
 });
 
 test('Studentische Station ist erst nach dem Aufklappen sichtbar und filtert', async ({ page }) => {
   await openPage(page);
   const student = await page.evaluate(() => profile.stations.find((st) => st.student));
   expect(student).toBeTruthy();
-  await openGroup(page, 'groupStations');
   await expect(page.locator(`#stationList [data-station="${student.id}"]`)).toHaveCount(0);
   const button = page.locator(`#studentList [data-station="${student.id}"]`);
   await expect(button).toBeHidden();
@@ -357,21 +331,19 @@ test('Studentische Station ist erst nach dem Aufklappen sichtbar und filtert', a
   await expect(page.locator('#filterText')).toContainText(student.title);
 });
 
-test('Layout: Randspalte sticky (Desktop) bzw. oben (Mobil), kein horizontales Scrollen', async ({ page, isMobile }) => {
+test('Layout: nur ein Hauptbereich, Abschnitte in fester Reihenfolge, kein horizontales Scrollen', async ({ page }) => {
   await openPage(page);
-  const sidebar = page.locator('.sidebar');
-  const main = page.locator('main');
+  await expect(page.locator('aside, .sidebar, .layout, details')).toHaveCount(0);
+  await expect(page.locator('main')).toHaveCount(1);
 
-  if (isMobile) {
-    const sideBox = await sidebar.boundingBox();
-    const mainBox = await main.boundingBox();
-    expect(sideBox && mainBox && sideBox.y + sideBox.height <= mainBox.y + 1).toBe(true);
-  } else {
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-    await expect(sidebar).toBeInViewport();
-    expect(await sidebar.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(0, 0);
-  }
+  const order = ['ueber-mich', 'referenzen', 'zertifikate', 'stationen', 'ausbildung', 'eigene-projekte'];
+  expect(await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id))).toEqual(order);
+  // Abschnitte stehen untereinander (eine Spalte)
+  const boxes = await page.locator('main > section').evaluateAll((els) => els.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom };
+  }));
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
 
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);

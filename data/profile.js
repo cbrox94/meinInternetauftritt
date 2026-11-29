@@ -1,4 +1,4 @@
-// Profil- und Lebenslaufdaten: Randspalte, Profiltext, Eigene Projekte, Ausgleich, Footer.
+// Profil- und Lebenslaufdaten: Profiltext, Kontakt, Zertifikate, Stationen, Ausbildung, Eigene Projekte, Ausgleich, Footer.
 // Datumsformat überall 'YYYY-MM'; to: null = laufend.
 // Anzeigeformate (MM/JJJJ, seit MM/JJJJ, JJJJ – JJJJ) erzeugt js/app.js.
 
@@ -9,7 +9,7 @@ const profile = {
     location: 'Frankfurt am Main',
     // Startseite: freigestelltes Ganzkörperbild (transparenter Hintergrund, Original: ganzkoerper.jpg)
     heroPhoto: 'ganzkoerper-freigestellt.webp',
-    photo: 'Portrait.jpg',          // kleines Bild in der Randspalte
+    photo: 'Portrait.jpg',          // kleines Bild neben den Kontaktlinks („Über mich“)
     cv: { href: 'CV_BroexkesC.pdf', download: 'CV_Christoph_Broexkes.pdf' },
     contact: {
         email: 'christoph.broexkes@yahoo.de',

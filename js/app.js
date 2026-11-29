@@ -5,7 +5,6 @@
 const state = { skill: null, station: null, openProjects: new Set() };
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const desktopQuery = window.matchMedia('(min-width: 1025px)');
 
 // ==========================================================================
 // Reine Hilfsfunktionen
@@ -130,16 +129,11 @@ function renderHero() {
     }
 }
 
-function renderSidebar() {
+/** Kontakt unter dem Profiltext: kleines Porträt + Textlinks */
+function renderContact() {
     const { contact, cv } = profile;
-
-    $('#sideHead').append(
-        h('img', { class: 'portrait', src: profile.photo, alt: `Porträt ${profile.name}`, width: 64, height: 64 }),
-        h('div', { class: 'identity' },
-            h('p', { class: 'side-name', text: profile.name }),
-            h('p', { class: 'tagline', text: profile.roles.join(' · ') }),
-            h('p', { class: 'location', text: profile.location })
-        ),
+    $('#contact').append(
+        h('img', { class: 'portrait', src: profile.photo, alt: `Porträt ${profile.name}`, width: 56, height: 56 }),
         h('ul', { class: 'contact', 'aria-label': 'Kontakt' },
             h('li', {}, h('a', { class: 'cv-download', href: cv.href, download: cv.download, text: 'Lebenslauf (PDF)' })),
             h('li', {}, h('a', { href: `mailto:${contact.email}`, text: 'E-Mail' })),
@@ -147,6 +141,20 @@ function renderSidebar() {
             h('li', {}, h('a', { href: contact.github, target: '_blank', rel: 'noopener noreferrer', text: 'GitHub' }))
         )
     );
+}
+
+/** Lebenslauf-Abschnitte: Zertifikate & Schulungen, Stationen, Ausbildung */
+function renderCv() {
+    const dateRow = (name, date, title) => h('li', { title },
+        h('span', { class: 'row-name', text: name }),
+        h('span', { class: 'row-date', text: formatMonth(date) })
+    );
+    $('#certificateList').append(...profile.certificates.map((cert) =>
+        dateRow(cert.shortName, cert.date, `${cert.name} · ${cert.issuer}`)
+    ));
+    $('#trainingList').append(...profile.trainings.map((training) =>
+        dateRow(training.name, training.date, `${training.name} · ${training.provider}`)
+    ));
 
     // Stationen (Buttons; Zähler/aktiv werden in render() aktualisiert).
     // student: true → filterbar, aber in der aufklappbaren Liste der studentischen Tätigkeiten
@@ -158,7 +166,9 @@ function renderSidebar() {
         h('span', { class: 'station-count' }),
         h('span', {
             class: 'station-meta',
-            text: compact ? `${station.orgShort} · ${formatYears(station.from, station.to)}` : `${station.orgShort} · ${formatRange(station.from, station.to)}`
+            text: compact
+                ? `${station.orgShort} · ${formatYears(station.from, station.to)}`
+                : [station.org, station.location, formatRange(station.from, station.to)].filter(Boolean).join(' · ')
         })
     );
     const mainStations = profile.stations.filter((s) => !s.student);
@@ -176,30 +186,14 @@ function renderSidebar() {
         }))
     ].sort((a, b) => b.from.localeCompare(a.from));
     $('#studentList').append(...studentEntries.map((entry) => h('li', {}, entry.node)));
-    $('#metaStations').textContent = `${mainStations.length} + ${studentEntries.length} studentisch`;
 
     setupToggleList('#toggleStudents',
         `Studentische Tätigkeiten (${studentEntries.length}) anzeigen`,
         'Studentische Tätigkeiten ausblenden');
 
-    $('#educationList').append(...profile.education.map((edu) => h('li', { title: edu.school },
+    $('#educationList').append(...profile.education.map((edu) => h('li', {},
         h('p', { class: 'item-title', text: edu.degree }),
-        h('p', { class: 'item-meta', text: [edu.schoolShort, formatYears(edu.from, edu.to), edu.note].filter(Boolean).join(' · ') })
-    )));
-    $('#metaEducation').textContent = profile.education[0].degree;
-
-    $('#certificateList').append(...profile.certificates.map((cert) => h('li', { title: `${cert.name} · ${cert.issuer}` },
-        h('span', { class: 'row-name', text: cert.shortName }),
-        h('span', { class: 'row-date', text: formatMonth(cert.date) })
-    )));
-    $('#metaCertificates').textContent = `${profile.certificates.length} + ${profile.trainings.length}`;
-
-    setupToggleList('#toggleTrainings',
-        `Weitere Schulungen (${profile.trainings.length}) anzeigen`,
-        'Schulungen ausblenden');
-    $('#trainingList').append(...profile.trainings.map((training) => h('li', { title: `${training.name} · ${training.provider}` },
-        h('span', { class: 'row-name', text: training.name }),
-        h('span', { class: 'row-date', text: formatMonth(training.date) })
+        h('p', { class: 'item-meta', text: [edu.school, formatYears(edu.from, edu.to), edu.note].filter(Boolean).join(' · ') })
     )));
 }
 
@@ -279,10 +273,11 @@ function toggleCategory(button) {
 
 function renderStatic() {
     renderHero();
-    renderSidebar();
 
     $('#profil').append(...profile.intro.map((text) => h('p', { text })));
+    renderContact();
     renderSkills();
+    renderCv();
 
     $('#sideProjects').append(...profile.sideProjects.map((sp) => h('li', { class: 'sp-tile' },
         h('p', { class: 'sp-title', text: sp.title }),
@@ -299,14 +294,6 @@ function setupToggleList(selector, labelShow, labelHide) {
     button.dataset.labelShow = labelShow;
     button.dataset.labelHide = labelHide;
     button.textContent = labelShow;
-}
-
-/** Desktop: Randspalten-Gruppen immer offen; Mobil: Akkordeons, standardmäßig zu */
-function syncAccordions() {
-    document.querySelectorAll('.side-group').forEach((group) => {
-        group.open = desktopQuery.matches;
-        group.querySelector('summary').tabIndex = desktopQuery.matches ? -1 : 0;
-    });
 }
 
 // ==========================================================================
@@ -390,7 +377,7 @@ function render() {
     const active = document.activeElement;
     const focusKey = active && active.dataset ? active.dataset.focusKey : null;
 
-    document.querySelectorAll('.sidebar .station').forEach((button) => {
+    document.querySelectorAll('#stationen .station').forEach((button) => {
         const id = button.dataset.station;
         button.setAttribute('aria-pressed', String(state.station === id));
         button.querySelector('.station-count').textContent = formatRefs(countProjectsForStation(id, state));
@@ -412,13 +399,14 @@ function toggleList(button) {
     button.textContent = expanded ? button.dataset.labelHide : button.dataset.labelShow;
 }
 
-function handleClick(event) {
-    // Desktop: Randspalten-Gruppen sind keine Akkordeons
-    if (event.target.closest('.side-summary') && desktopQuery.matches) {
-        event.preventDefault();
-        return;
-    }
+/** Zu den Referenzen scrollen und den Fokus auf deren Überschrift setzen */
+function showReferences() {
+    const title = $('#referenzenTitle');
+    $('#referenzen').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    title.focus({ preventScroll: true });
+}
 
+function handleClick(event) {
     const target = event.target.closest('[data-action]');
     if (!target) return;
 
@@ -428,6 +416,8 @@ function handleClick(event) {
             break;
         case 'pick-station':
             setState({ station: state.station === target.dataset.station ? null : target.dataset.station });
+            // Stationen stehen unter den Referenzen: dorthin springen, damit das Ergebnis sichtbar ist
+            if (target.closest('#stationen')) showReferences();
             break;
         case 'reset-filters':
             setState({ skill: null, station: null });
@@ -452,8 +442,6 @@ function handleClick(event) {
 
 function init() {
     renderStatic();
-    syncAccordions();
-    desktopQuery.addEventListener('change', syncAccordions);
     document.addEventListener('click', handleClick);
     render();
     growSkills();

@@ -332,90 +332,73 @@ button {
 }
 
 /* ==========================================================================
-   Layout
+   Layout: ein durchgehender Hauptbereich, mittig
    ========================================================================== */
-.layout {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    min-height: 100vh;
-}
-
-.sidebar {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: 100vh;
-    overflow-y: auto;
-    padding: 40px 28px;
-    background: var(--surface);
-    border-right: 1px solid var(--line);
-}
-
 .main {
-    min-width: 0;
-    padding: 72px 56px 40px;
-}
-
-.main > * {
     max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 40px 40px;
 }
 
 .section {
-    margin-top: 72px;
+    margin-top: 88px;
 }
 
 /* Sprungziele nicht direkt an den oberen Rand kleben */
 .section,
 .section-first {
-    scroll-margin-top: 40px;
+    scroll-margin-top: 32px;
+}
+
+.section-note {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* Ruhige Fläche für Listen (Zertifikate, Stationen, Ausbildung) */
+.panel {
+    margin-top: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.panel > li + li,
+.station-list > li + li {
+    border-top: 1px solid var(--line-soft);
 }
 
 /* ==========================================================================
-   Randspalte (dezent: Textlinks statt Buttons, ruhige Listen)
+   Kontakt (unter dem Profiltext): Porträt + Textlinks
    ========================================================================== */
-.side-head {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 14px;
+.contact-row {
+    display: flex;
     align-items: center;
+    gap: 16px;
+    margin-top: 24px;
 }
 
 .portrait {
+    flex-shrink: 0;
     width: 56px;
     height: 56px;
     object-fit: cover;
     border-radius: 50%;
 }
 
-.side-name {
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.tagline {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.location {
-    font-size: 12px;
-    color: var(--subtle);
-}
-
 .contact {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    gap: 0 20px;
-    margin-top: 4px;
-    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    font-size: 14px;
 }
 
 .contact a {
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
+    min-height: 44px;
+    font-weight: 500;
     color: var(--accent);
     text-decoration: underline;
     text-decoration-color: var(--focus-ring);
@@ -427,64 +410,65 @@ button {
     text-decoration-color: currentColor;
 }
 
-.only-mobile {
-    display: none;
+/* ==========================================================================
+   Zertifikate & Schulungen
+   ========================================================================== */
+.cv-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 24px;
 }
 
-.side-group {
-    margin-top: 32px;
+.list-title {
+    font-size: 15px;
+    font-weight: 600;
 }
 
-.side-summary {
+.cv-columns .panel {
+    margin-top: 10px;
+}
+
+.row-list li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-    list-style: none;
-    pointer-events: none;
+    gap: 16px;
+    padding: 12px 20px;
 }
 
-.side-summary::-webkit-details-marker {
-    display: none;
+.row-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
 }
 
-.side-title {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+.row-date {
+    flex-shrink: 0;
+    font-size: 13px;
     color: var(--subtle);
+    font-variant-numeric: tabular-nums;
 }
 
-.side-note {
-    font-size: 11px;
-    color: var(--subtle);
-}
-
-.side-meta {
-    display: none;
-}
-
-.station-list {
-    display: grid;
-    gap: 2px;
-    margin: 0 -10px;
-}
-
+/* ==========================================================================
+   Stationen (Buttons filtern die Referenzen)
+   ========================================================================== */
 .station {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 8px;
+    gap: 2px 12px;
     width: 100%;
     min-height: 44px;
-    padding: 8px 10px;
+    padding: 16px 20px;
     border: 0;
-    border-radius: 8px;
     background: none;
     text-align: left;
     cursor: pointer;
     transition: background-color 0.15s;
+}
+
+.station-list > li:first-child .station {
+    border-radius: 15px 15px 0 0;
 }
 
 .station:hover {
@@ -500,101 +484,77 @@ button {
 }
 
 .station-title {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.35;
 }
 
 .station-count {
     align-self: center;
-    font-size: 11px;
-    color: var(--subtle);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-2);
     white-space: nowrap;
 }
 
 .station-meta {
     grid-column: 1 / -1;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
+}
+
+.panel-foot {
+    padding: 2px 20px 8px;
+    border-top: 1px solid var(--line-soft);
 }
 
 /* Filterbare studentische Station in der eingerückten Liste */
 .station-compact {
     margin-left: -10px;
     width: calc(100% + 10px);
+    padding: 8px 10px;
+    border-radius: 8px;
 }
 
 .station-compact .station-title {
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .sub-list {
     display: grid;
     gap: 10px;
-    margin: 4px 0 4px 4px;
+    margin: 0 0 12px 4px;
     padding-left: 14px;
     border-left: 1px solid var(--line);
 }
 
 .sub-title {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
-}
-
-.sub-meta {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.plain-list {
-    display: grid;
-    gap: 10px;
-}
-
-.item-title {
     font-size: 14px;
     font-weight: 600;
     line-height: 1.35;
 }
 
-.item-meta {
-    font-size: 12px;
+.sub-meta {
+    font-size: 13px;
     color: var(--muted);
 }
 
-.row-list {
-    display: grid;
-    gap: 6px;
+/* ==========================================================================
+   Ausbildung
+   ========================================================================== */
+.plain-list li {
+    padding: 16px 20px;
 }
 
-.row-list li {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.row-name {
-    font-size: 13px;
-    font-weight: 500;
+.item-title {
+    font-size: 16px;
+    font-weight: 600;
     line-height: 1.35;
 }
 
-.row-date {
-    flex-shrink: 0;
-    font-size: 12px;
-    color: var(--subtle);
-    font-variant-numeric: tabular-nums;
-}
-
-.row-list.sub-list .row-name {
-    font-size: 12px;
-    font-weight: 400;
-}
-
-#certificateList + .text-btn {
-    margin-top: 4px;
+.item-meta {
+    font-size: 13px;
+    color: var(--muted);
 }
 
 /* ==========================================================================
@@ -613,11 +573,6 @@ button {
 
 .section-title:focus-visible {
     outline: 3px solid var(--accent);
-}
-
-.section-title-sm {
-    margin-top: 0;
-    font-size: 22px;
 }
 
 .intro {
@@ -903,7 +858,7 @@ button {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
     gap: 16px;
-    margin-top: 16px;
+    margin-top: 20px;
 }
 
 .sp-tile {
@@ -955,114 +910,15 @@ button {
 
 
 /* ==========================================================================
-   Mobil & Tablet (≤ 1024px): eine Spalte, Randspalte als Kopfbereich
+   Tablet & Mobil (≤ 1024px)
    ========================================================================== */
 @media (max-width: 1024px) {
-    .layout {
-        display: block;
-    }
-
-    .sidebar {
-        position: static;
-        height: auto;
-        overflow: visible;
-        padding: 20px 16px 8px;
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-    }
-
     .main {
-        padding: 40px 16px 32px;
+        padding: 48px 24px 32px;
     }
 
     .section {
-        margin-top: 56px;
-    }
-
-    /* Name und Bild stehen direkt darüber auf der Startseite */
-    .portrait,
-    .identity {
-        display: none;
-    }
-
-    .side-head {
-        display: block;
-    }
-
-    .contact {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 20px;
-        margin-top: 0;
-    }
-
-    .only-desktop {
-        display: none;
-    }
-
-    .only-mobile {
-        display: inline;
-    }
-
-    .side-group {
-        margin-top: 0;
-        border-bottom: 1px solid var(--line);
-    }
-
-    .side-head + .side-group {
-        margin-top: 12px;
-        border-top: 1px solid var(--line);
-    }
-
-    .side-group:last-child {
-        border-bottom: 0;
-    }
-
-    .side-summary {
-        align-items: center;
-        min-height: 52px;
-        margin-bottom: 0;
-        cursor: pointer;
-        pointer-events: auto;
-    }
-
-    .side-title {
-        font-size: 15px;
-        font-weight: 600;
-        letter-spacing: 0;
-        text-transform: none;
-        color: var(--ink);
-    }
-
-    .side-note {
-        display: none;
-    }
-
-    .side-meta {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin-left: auto;
-        font-size: 13px;
-        color: var(--muted);
-    }
-
-    .side-meta::after {
-        content: '';
-        width: 8px;
-        height: 8px;
-        border-right: 2px solid var(--muted);
-        border-bottom: 2px solid var(--muted);
-        transform: translateY(-2px) rotate(45deg);
-        transition: transform 0.15s;
-    }
-
-    .side-group[open] .side-meta::after {
-        transform: translateY(2px) rotate(-135deg);
-    }
-
-    .side-body {
-        padding: 4px 0 16px;
+        margin-top: 64px;
     }
 
     .card-details {
@@ -1072,24 +928,6 @@ button {
 
     .card-details dd + dt {
         margin-top: 8px;
-    }
-
-    .side-projects {
-        display: block;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--surface);
-    }
-
-    .sp-tile {
-        border: 0;
-        border-radius: 0;
-        background: none;
-        padding: 14px 16px;
-    }
-
-    .sp-tile + .sp-tile {
-        border-top: 1px solid var(--line-soft);
     }
 }
 
@@ -1158,6 +996,49 @@ button {
         max-height: none;
     }
 
+    .main {
+        padding: 40px 16px 32px;
+    }
+
+    .section {
+        margin-top: 56px;
+    }
+
+    .cv-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .row-list li,
+    .plain-list li,
+    .station:not(.station-compact) {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .panel-foot {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    /* Eigene Projekte als eine ruhige Liste */
+    .side-projects {
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+    }
+
+    .sp-tile {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        padding: 14px 16px;
+    }
+
+    .sp-tile + .sp-tile {
+        border-top: 1px solid var(--line-soft);
+    }
+
     .refs-head .btn {
         width: 100%;
     }
@@ -1172,8 +1053,7 @@ button {
     .skill-cat-btn::after,
     .btn,
     .station,
-    .tag,
-    .side-meta::after {
+    .tag {
         transition: none;
     }
 }
