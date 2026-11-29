@@ -1,11 +1,8 @@
 // Rendering und Interaktion der Seite.
 // Daten: data/profile.js (profile), data/skills.js (skillsData, categories), data/projects.js (projects)
 
-const BAR_MAX = 220;   // maximale Balkenhöhe in px
-const BAR_MIN = 8;     // Mindesthöhe einzelner Skill-Balken
-
-// Zentraler Zustand: categories [] = „Alle“
-const state = { categories: [], skill: null, station: null, openProjects: new Set() };
+// Zentraler Zustand der Referenz-Filter
+const state = { skill: null, station: null, openProjects: new Set() };
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const desktopQuery = window.matchMedia('(min-width: 1025px)');
@@ -47,38 +44,14 @@ function visibleProjects(s) {
         .sort((a, b) => b.from.localeCompare(a.from));
 }
 
-/** Summe der Scores je Kategorie */
-function categoryTotals() {
-    const totals = Object.fromEntries(Object.keys(categories).map((key) => [key, 0]));
-    Object.values(skillsData).forEach((skill) => { totals[skill.category] += skill.score; });
-    return totals;
-}
-
-function countProjectsForSkill(id, s) {
-    return visibleProjects({ ...s, skill: id }).length;
-}
-
-/** Projekte mit mindestens einem Skill der Kategorie (Stationsfilter wird berücksichtigt) */
-function countProjectsForCategory(key, s) {
-    return visibleProjects({ ...s, skill: null })
-        .filter((p) => p.skills.some((id) => skillsData[id] && skillsData[id].category === key))
-        .length;
-}
-
 function countProjectsForStation(id, s) {
     return visibleProjects({ ...s, station: id }).length;
 }
 
-/** Legenden-Logik: Mehrfachauswahl; keine oder alle Kategorien → „Alle“ */
-function toggleCategory(current, key) {
-    if (key === 'all') return [];
-    const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
-    return next.length === Object.keys(categories).length ? [] : next;
-}
-
-function skillsForCategories(keys) {
+/** Skills einer Kategorie, absteigend nach Score */
+function skillsForCategory(key) {
     return Object.entries(skillsData)
-        .filter(([, skill]) => keys.includes(skill.category))
+        .filter(([, skill]) => skill.category === key)
         .sort((a, b) => b[1].score - a[1].score);
 }
 
@@ -107,28 +80,44 @@ const $ = (selector) => document.querySelector(selector);
 // Statische Bereiche (einmalig beim Laden)
 // ==========================================================================
 
-function renderStatic() {
+function renderHero() {
+    $('#heroMedia').append(
+        h('img', { class: 'hero-photo', src: profile.heroPhoto, alt: `${profile.name} am Wasser`, width: 1080, height: 1620 })
+    );
+    $('#heroText').append(
+        h('h1', { class: 'hero-name', text: profile.name }),
+        h('ul', { class: 'hero-roles', 'aria-label': 'Profil' },
+            profile.roles.map((role) => h('li', { text: role }))
+        ),
+        h('p', { class: 'hero-location', text: profile.location }),
+        h('a', { class: 'hero-next', href: '#ueber-mich', text: 'Über mich' })
+    );
+
+    // Einblend-Effekt: Klasse erst setzen, wenn das Bild geladen ist
+    const img = $('.hero-photo');
+    const reveal = () => document.body.classList.add('hero-ready');
+    if (img.complete) requestAnimationFrame(reveal);
+    else {
+        img.addEventListener('load', reveal, { once: true });
+        img.addEventListener('error', reveal, { once: true });
+    }
+}
+
+function renderSidebar() {
     const { contact, cv } = profile;
 
     $('#sideHead').append(
-        h('img', { class: 'portrait', src: profile.photo, alt: `Porträt ${profile.name}`, width: 112, height: 112 }),
+        h('img', { class: 'portrait', src: profile.photo, alt: `Porträt ${profile.name}`, width: 64, height: 64 }),
         h('div', { class: 'identity' },
-            h('h1', { text: profile.name }),
-            h('p', { class: 'tagline', text: profile.tagline }),
+            h('p', { class: 'side-name', text: profile.name }),
+            h('p', { class: 'tagline', text: profile.roles.join(' · ') }),
             h('p', { class: 'location', text: profile.location })
         ),
-        h('div', { class: 'contact' },
-            h('div', { class: 'contact-main' },
-                h('a', { class: 'btn btn-primary cv-download', href: cv.href, download: cv.download, text: 'Lebenslauf (PDF)' }),
-                h('a', { class: 'btn btn-secondary', href: `mailto:${contact.email}` },
-                    h('span', { class: 'only-desktop', text: 'E-Mail' }),
-                    h('span', { class: 'only-mobile', text: 'Kontakt' })
-                )
-            ),
-            h('div', { class: 'contact-links' },
-                h('a', { class: 'btn btn-secondary contact-link', href: contact.linkedin, target: '_blank', rel: 'noopener noreferrer', text: 'LinkedIn' }),
-                h('a', { class: 'btn btn-secondary contact-link', href: contact.github, target: '_blank', rel: 'noopener noreferrer', text: 'GitHub' })
-            )
+        h('ul', { class: 'contact', 'aria-label': 'Kontakt' },
+            h('li', {}, h('a', { class: 'cv-download', href: cv.href, download: cv.download, text: 'Lebenslauf (PDF)' })),
+            h('li', {}, h('a', { href: `mailto:${contact.email}`, text: 'E-Mail' })),
+            h('li', {}, h('a', { href: contact.linkedin, target: '_blank', rel: 'noopener noreferrer', text: 'LinkedIn' })),
+            h('li', {}, h('a', { href: contact.github, target: '_blank', rel: 'noopener noreferrer', text: 'GitHub' }))
         )
     );
 
@@ -185,17 +174,50 @@ function renderStatic() {
         h('span', { class: 'row-name', text: training.name }),
         h('span', { class: 'row-date', text: formatMonth(training.date) })
     )));
+}
 
-    // Hauptbereich
+/** Skills: je Kategorie eine Liste mit schmalen Balken (Länge relativ zum höchsten Score) */
+function renderSkills() {
+    const max = Math.max(...Object.values(skillsData).map((skill) => skill.score));
+    $('#skillGroups').append(...Object.entries(categories).map(([key, cat]) => h('div', { class: 'skill-group', data: { category: key } },
+        h('h4', { class: 'skill-group-title', text: cat.name }),
+        h('ul', { class: 'skill-list' },
+            skillsForCategory(key).map(([id, skill]) => h('li', { class: 'skill', data: { skill: id } },
+                h('span', { class: 'skill-name', text: skill.label || skill.name }),
+                h('span', {
+                    class: 'skill-track', role: 'meter', 'aria-label': skill.name,
+                    'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': skill.score
+                },
+                    h('span', { class: 'skill-fill', style: `background: ${cat.color}`, data: { width: (skill.score / max) * 100 } })
+                )
+            ))
+        )
+    )));
+}
+
+/** Balken wachsen beim ersten Sichtbarwerden (ohne Animation bei reduzierter Bewegung) */
+function growSkills() {
+    const fills = document.querySelectorAll('#skillGroups .skill-fill');
+    const apply = () => fills.forEach((fill) => { fill.style.width = `${fill.dataset.width}%`; });
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+        apply();
+        return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+            requestAnimationFrame(apply);
+            observer.disconnect();
+        }
+    }, { threshold: 0.2 });
+    observer.observe($('#skillGroups'));
+}
+
+function renderStatic() {
+    renderHero();
+    renderSidebar();
+
     $('#profil').append(...profile.intro.map((text) => h('p', { text })));
-
-    $('#legend').append(
-        h('button', { type: 'button', class: 'pill', data: { action: 'pick-category', category: 'all' }, text: 'Alle Kategorien' }),
-        ...Object.entries(categories).map(([key, cat]) => h('button', { type: 'button', class: 'pill', data: { action: 'pick-category', category: key } },
-            h('span', { class: 'swatch', style: `background: ${cat.color}`, 'aria-hidden': 'true' }),
-            cat.name
-        ))
-    );
+    renderSkills();
 
     $('#sideProjects').append(...profile.sideProjects.map((sp) => h('li', { class: 'sp-tile' },
         h('p', { class: 'sp-title', text: sp.title }),
@@ -220,93 +242,6 @@ function syncAccordions() {
         group.open = desktopQuery.matches;
         group.querySelector('summary').tabIndex = desktopQuery.matches ? -1 : 0;
     });
-}
-
-// ==========================================================================
-// Diagramm
-// ==========================================================================
-
-let chartKey = null;    // aktuell gezeichnete Ebene/Auswahl
-let chartSeen = false;  // Balken wachsen erst, wenn das Diagramm sichtbar ist
-
-function buildChart() {
-    const chart = $('#chart');
-    const level = state.categories.length ? 'skills' : 'categories';
-    chart.dataset.level = level;
-    chart.replaceChildren();
-
-    if (level === 'categories') {
-        const totals = categoryTotals();
-        const max = Math.max(...Object.values(totals));
-        Object.entries(categories).forEach(([key, cat]) => {
-            chart.append(h('button', { type: 'button', class: 'bar cbar', data: { action: 'pick-category', category: key, focusKey: `cat:${key}` } },
-                h('span', { class: 'bar-count' }),
-                h('span', { class: 'bar-fill', style: `background: ${cat.color}`, data: { height: (totals[key] / max) * BAR_MAX } }),
-                h('span', { class: 'bar-label', text: cat.barLabel })
-            ));
-        });
-    } else {
-        const skills = skillsForCategories(state.categories);
-        const max = Math.max(...skills.map(([, skill]) => skill.score));
-        skills.forEach(([id, skill]) => {
-            chart.append(h('button', { type: 'button', class: 'bar sbar', data: { action: 'pick-skill', skill: id, focusKey: `skill:${id}` } },
-                h('span', { class: 'bar-count' }),
-                h('span', { class: 'bar-fill', style: `background: ${categories[skill.category].color}`, data: { height: Math.max(BAR_MIN, (skill.score / max) * BAR_MAX) } }),
-                h('span', { class: 'bar-label', text: skill.label || skill.name })
-            ));
-        });
-    }
-
-    $('#chartHint').textContent = level === 'categories'
-        ? 'Klicke auf eine Kategorie, um die einzelnen Skills zu sehen'
-        : 'Klicke auf einen Skill, um die passenden Referenzen zu sehen';
-    growBars();
-}
-
-function growBars() {
-    const fills = document.querySelectorAll('#chart .bar-fill');
-    const apply = () => fills.forEach((fill) => { fill.style.height = `${fill.dataset.height}px`; });
-    if (reducedMotion.matches) apply();
-    else if (chartSeen) requestAnimationFrame(() => requestAnimationFrame(apply));
-}
-
-function updateChart() {
-    document.querySelectorAll('#chart .cbar').forEach((bar) => {
-        const key = bar.dataset.category;
-        const count = countProjectsForCategory(key, state);
-        bar.querySelector('.bar-count').textContent = count ? formatRefs(count) : '';
-        bar.setAttribute('aria-label', `${categories[key].name}, ${formatRefs(count)}`);
-    });
-    document.querySelectorAll('#chart .sbar').forEach((bar) => {
-        const id = bar.dataset.skill;
-        const count = countProjectsForSkill(id, state);
-        const countEl = bar.querySelector('.bar-count');
-        countEl.textContent = count ? formatRefs(count) : '–';
-        countEl.classList.toggle('has-refs', count > 0);
-        bar.setAttribute('aria-pressed', String(state.skill === id));
-        bar.setAttribute('aria-label', `${skillsData[id].name}, Score ${skillsData[id].score}, ${formatRefs(count)}`);
-    });
-}
-
-function renderCallout() {
-    const callout = $('#skillCallout');
-    if (!state.skill) {
-        callout.hidden = true;
-        callout.replaceChildren();
-        return;
-    }
-    const count = visibleProjects(state).length;
-    callout.replaceChildren(
-        h('p', {},
-            h('strong', { text: skillsData[state.skill].name }),
-            count ? ` · ${formatRefs(count)} passend` : ' · noch keine Referenz zu diesem Skill'
-        ),
-        h('div', { class: 'callout-actions' },
-            h('a', { class: 'btn btn-primary', href: '#referenzen', data: { action: 'goto-refs' }, text: 'Zu den Referenzen' }),
-            h('button', { type: 'button', class: 'btn btn-secondary', data: { action: 'clear-skill' }, text: 'Auswahl aufheben' })
-        )
-    );
-    callout.hidden = false;
 }
 
 // ==========================================================================
@@ -396,31 +331,12 @@ function render() {
         button.querySelector('.station-count').textContent = formatRefs(countProjectsForStation(id, state));
     });
 
-    document.querySelectorAll('#legend .pill').forEach((pill) => {
-        const key = pill.dataset.category;
-        const pressed = key === 'all' ? state.categories.length === 0 : state.categories.includes(key);
-        pill.setAttribute('aria-pressed', String(pressed));
-    });
-
-    const key = state.categories.length ? state.categories.slice().sort().join(',') : 'all';
-    if (key !== chartKey) {
-        chartKey = key;
-        buildChart();
-    }
-    updateChart();
-    renderCallout();
     renderProjects();
 
     if (focusKey && document.activeElement !== active) {
-        const target = document.querySelector(`[data-focus-key="${focusKey}"]`)
-            || (/^(cat|skill):/.test(focusKey) ? document.querySelector('#chart .bar') : null);
+        const target = document.querySelector(`[data-focus-key="${focusKey}"]`);
         if (target) target.focus({ preventScroll: true });
     }
-}
-
-function scrollToReferences() {
-    $('#referenzen').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
-    $('#referenzenTitle').focus({ preventScroll: true });
 }
 
 function toggleList(button) {
@@ -442,22 +358,12 @@ function handleClick(event) {
     if (!target) return;
 
     switch (target.dataset.action) {
-        case 'pick-category':
-            setState({ categories: toggleCategory(state.categories, target.dataset.category) });
-            break;
         case 'pick-skill':
             setState({ skill: state.skill === target.dataset.skill ? null : target.dataset.skill });
             break;
         case 'pick-station':
             setState({ station: state.station === target.dataset.station ? null : target.dataset.station });
             break;
-        case 'clear-skill': {
-            const previous = state.skill;
-            setState({ skill: null });
-            const bar = document.querySelector(`[data-focus-key="skill:${previous}"]`);
-            (bar || document.querySelector('#legend .pill[aria-pressed="true"]')).focus({ preventScroll: true });
-            break;
-        }
         case 'reset-filters':
             setState({ skill: null, station: null });
             $('#referenzenTitle').focus({ preventScroll: true });
@@ -473,10 +379,6 @@ function handleClick(event) {
         case 'toggle-list':
             toggleList(target);
             break;
-        case 'goto-refs':
-            event.preventDefault();
-            scrollToReferences();
-            break;
     }
 }
 
@@ -486,16 +388,7 @@ function init() {
     desktopQuery.addEventListener('change', syncAccordions);
     document.addEventListener('click', handleClick);
     render();
-
-    // Balken wachsen beim ersten Sichtbarwerden
-    const observer = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-            chartSeen = true;
-            growBars();
-            observer.disconnect();
-        }
-    }, { threshold: 0.3 });
-    observer.observe($('.chart-card'));
+    growSkills();
 }
 
 init();

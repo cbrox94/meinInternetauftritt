@@ -10,6 +10,14 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- Startseite: Ganzkörperbild links, wichtigste Infos rechts (Inhalte aus data/profile.js) -->
+    <header class="hero" id="start">
+        <div class="hero-inner">
+            <div class="hero-media" id="heroMedia"></div>
+            <div class="hero-text" id="heroText"></div>
+        </div>
+    </header>
+
     <div class="layout">
         <!-- Randspalte: Kopf + kompakter Lebenslauf (Inhalte aus data/profile.js) -->
         <aside class="sidebar" aria-label="Profil und Lebenslauf">
@@ -55,23 +63,15 @@
         </aside>
 
         <main class="main">
-            <!-- Profil -->
-            <section class="intro" id="profil" aria-label="Profil"></section>
+            <!-- Über mich: Profiltext + Kompetenzen -->
+            <section class="section-first" id="ueber-mich" aria-labelledby="ueberMichTitle">
+                <p class="eyebrow">Über mich</p>
+                <h2 class="section-title" id="ueberMichTitle">Wer ich bin</h2>
+                <div class="intro" id="profil"></div>
 
-            <!-- Kompetenzen: verschachteltes Balkendiagramm -->
-            <section class="section" id="kompetenzen" aria-labelledby="kompetenzenTitle">
-                <p class="eyebrow">Kompetenzen</p>
-                <h2 class="section-title" id="kompetenzenTitle">Skills im Überblick</h2>
-                <p class="section-sub">Datengetriebene Darstellung meiner Fähigkeiten basierend auf praktischer Erfahrung</p>
-
-                <div class="legend" id="legend" role="group" aria-label="Kategorien auswählen"></div>
-
-                <div class="chart-card">
-                    <div class="chart-scroll">
-                        <div class="chart-row" id="chart"></div>
-                    </div>
-                    <p class="chart-hint" id="chartHint"></p>
-                    <div class="skill-callout" id="skillCallout" hidden></div>
+                <div class="skills" id="kompetenzen" aria-labelledby="kompetenzenTitle">
+                    <h3 class="skills-title" id="kompetenzenTitle">Skills</h3>
+                    <div class="skill-groups" id="skillGroups"></div>
                 </div>
             </section>
 

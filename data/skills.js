@@ -1,9 +1,8 @@
-// Skill-Daten: zentrale Datenquelle für das Kompetenz-Diagramm.
+// Skill-Daten: zentrale Datenquelle für die Skills unter „Über mich“.
 // - category: Key aus categories (unten)
-// - score: Gewichtung des Skills (Balkenhöhe; Kategoriebalken = Summe der Scores)
+// - score: Gewichtung des Skills (Balkenlänge relativ zum höchsten Score; Sortierung)
 // - label (optional): Anzeigename mit weichem Trennzeichen (\u00AD) für lange Wörter
-// - references: Dokumentation der Score-Grundlage (wird nicht angezeigt);
-//   die Zähler „N Referenzen“ kommen ausschließlich aus projects[*].skills (data/projects.js)
+// - references: Dokumentation der Score-Grundlage (wird nicht angezeigt)
 
 // Skills Data
 const skillsData = {
@@ -303,10 +302,10 @@ const skillsData = {
     }
 };
 
-// Kategorien: Anzeigename (Legende), Balkenbeschriftung (\n = Zeilenumbruch), Farbe
+// Kategorien (Reihenfolge = Anzeige im Skills-Bereich): Überschrift und Balkenfarbe
 const categories = {
-    data: { name: 'Data & Analytics', barLabel: 'Data &\nAnalytics', color: 'var(--cat-data)' },
-    reqeng: { name: 'Requirements Engineering & Business Analysis', barLabel: 'Requirements\nEngineering', color: 'var(--cat-reqeng)' },
-    pm: { name: 'Projektmanagement & Agile Methoden', barLabel: 'Projekt-\nmanagement', color: 'var(--cat-pm)' },
-    tech: { name: 'Technische Skills', barLabel: 'Technische\nSkills', color: 'var(--cat-tech)' }
+    reqeng: { name: 'Requirements Engineering & Business Analysis', color: 'var(--cat-reqeng)' },
+    data: { name: 'Data & Analytics', color: 'var(--cat-data)' },
+    pm: { name: 'Projektmanagement & Agile Methoden', color: 'var(--cat-pm)' },
+    tech: { name: 'Technische Skills', color: 'var(--cat-tech)' }
 };

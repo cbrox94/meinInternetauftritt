@@ -4,10 +4,15 @@ Persönliche Portfolio-/Lebenslauf-Website von Christoph Bröxkes (IT Consultant
 Statische Seite ohne Build-Schritt und ohne Framework, veröffentlicht über
 **GitHub Pages direkt vom Branch `main`** – alles, was auf `main` landet, ist sofort live.
 
-Aufbau: links eine (auf Desktop sticky) **Randspalte** mit Kopf und kompaktem Lebenslauf,
-rechts der **Hauptbereich** mit Profiltext, Kompetenz-Diagramm, **Referenzen** (Projekte),
-Eigenen Projekten, Ausgleich und Footer. Ab ≤ 1024px einspaltig, die Randspalte wird zum
-Kopfbereich mit Akkordeons.
+Aufbau: oben eine bildschirmfüllende **Startseite** (Hero: Ganzkörperbild links mit
+Einblend-Effekt, rechts Name, Rollen, Ort). Darunter links eine (auf Desktop sticky)
+**Randspalte** mit kleinem Kopf, Kontakt als Textlinks und kompaktem Lebenslauf, rechts der
+**Hauptbereich** mit „Über mich“ (Profiltext + Skills als schmale Balken je Kategorie),
+**Referenzen** (Projekte), Eigenen Projekten, Ausgleich und Footer. Ab ≤ 1024px einspaltig,
+die Randspalte wird zum Kopfbereich mit Akkordeons (Name/Foto dort ausgeblendet, stehen im Hero).
+
+Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` – bei
+Änderungen am Datenmodell mit aktualisieren.
 
 ## Projektstruktur
 
@@ -15,17 +20,18 @@ Kopfbereich mit Akkordeons.
 |---|---|
 | `index.html` | Nur das statische Gerüst (Container mit IDs); alle Inhalte rendert `js/app.js` |
 | `css/style.css` | Komplettes Styling; Design-Tokens als Custom Properties in `:root`; Breakpoints ≤1024px und ≤600px |
-| `data/profile.js` | `profile`: Name, Kontakt, Profiltext, Stationen, studentische Tätigkeiten, Ausbildung, Zertifikate, Schulungen, Eigene Projekte, Hobbies, Footer |
-| `data/skills.js` | `skillsData` (Skills mit `category`-Key und `score`), `categories` (Name, Balkenlabel, Farbe) |
+| `data/profile.js` | `profile`: Name, Rollen (`roles`), Ort, Bilder (`heroPhoto`, `photo`), Kontakt, Profiltext, Stationen, studentische Tätigkeiten, Ausbildung, Zertifikate, Schulungen, Eigene Projekte, Hobbies, Footer |
+| `data/skills.js` | `skillsData` (Skills mit `category`-Key und `score`), `categories` (Name, Farbe; Reihenfolge = Anzeige) |
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
-| `js/app.js` | Zustand, Rendering, Filterlogik, Diagramm, Animationen |
-| `Portrait.jpg`, `CV_BroexkesC.pdf` | Foto, Lebenslauf-Download |
+| `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
+| `ganzkoerper.jpg`, `Portrait.jpg`, `CV_BroexkesC.pdf` | Startseitenbild, Randspaltenfoto, Lebenslauf-Download |
+| `ANLEITUNG.md` | Pflegeanleitung für Menschen (Architektur, Einträge pflegen, veröffentlichen) |
 | `tests/site.spec.js` | Playwright-Tests (Desktop + Mobil) |
 
 Skripte werden als klassische `<script>`-Tags geladen (kein ES-Modul, kein Bundler), Reihenfolge:
 `data/profile.js`, `data/skills.js`, `data/projects.js`, `js/app.js`. Die Daten liegen als
 globale `const`. Es gibt **keine** `onclick`-Attribute: Interaktionen laufen über
-Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `pick-category`).
+Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `toggle-details`).
 
 ## Datenmodell
 
@@ -44,16 +50,17 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `p
 
 ## So funktioniert die Interaktion
 
-- Zentraler Zustand `state = { categories, skill, station, openProjects }`; `setState()` ruft
-  `render()` auf. `categories: []` bedeutet „Alle“.
-- Legende: Mehrfachauswahl; keine oder alle 4 Kategorien gewählt → „Alle“.
-- Ebene 1 (Alle): Kategoriebalken, Höhe = Summe der Scores relativ zur größten Kategorie.
-  Ebene 2: Skills der gewählten Kategorien, absteigend nach Score, Höhe relativ zum höchsten
-  Score. **Keine Höhen von Hand ins HTML schreiben.**
-- **Alle Zähler „N Referenzen“ werden aus `projects[*].skills` bzw. `projects[*].station`
-  berechnet** (unter Berücksichtigung des jeweils anderen aktiven Filters).
-- Klick auf Skill (Balken oder Tag in einer Karte) bzw. Station (Randspalte oder Badge) toggelt
-  den jeweiligen Filter. „Filter zurücksetzen“ setzt Skill + Station zurück, nicht die Legende.
+- Zentraler Zustand `state = { skill, station, openProjects }`; `setState()` ruft `render()` auf.
+- Startseite: Effekt per CSS-Klasse `hero-ready` am `body`, gesetzt sobald das Bild geladen ist;
+  bei `prefers-reduced-motion` ohne Animation.
+- Skills („Über mich“): je Kategorie (Reihenfolge aus `categories`) eine Liste, absteigend nach
+  Score; Balkenlänge = Score relativ zum höchsten Score aller Skills, wächst beim ersten
+  Sichtbarwerden. **Keine Breiten von Hand ins HTML schreiben.** Die Skills sind reine Anzeige
+  und **nicht** mit den Referenzen verknüpft.
+- **Zähler „N Referenzen“ an den Stationen werden aus `projects[*].station` berechnet**
+  (unter Berücksichtigung des aktiven Skillfilters).
+- Klick auf einen Skill-Tag in einer Karte bzw. eine Station (Randspalte oder Badge) toggelt
+  den jeweiligen Filter. „Filter zurücksetzen“ setzt Skill + Station zurück.
 
 ## Typische Änderungen
 
@@ -87,8 +94,8 @@ npm run check      # HTML-Lint (htmlhint) + Playwright-Tests
 ```
 
 Die Tests prüfen u. a.: keine JS-Fehler, keine fehlenden Dateien, Datenkonsistenz (Stationen,
-Skills, Kategorien, eindeutige IDs, Datumsformat), Balkenhöhen aus Scores, Legende, Skill- und
-Stationsfilter, Details-Toggle, Aufklapplisten/Akkordeons, sticky Randspalte, kein horizontales
+Skills, Kategorien, eindeutige IDs, Datumsformat), Startseite (Bild links, Effekt), Kontakt als
+Textlinks, Skill-Gruppierung und Balkenlängen aus Scores, Skill- und Stationsfilter, Details-Toggle, Aufklapplisten/Akkordeons, sticky Randspalte, kein horizontales
 Scrollen, keine Platzhalter in `data/projects.js`. Neue Features bekommen einen passenden Test
 in `tests/site.spec.js`. Tests nie abschalten oder überspringen, um grün zu werden.
 
