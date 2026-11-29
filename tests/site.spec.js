@@ -35,10 +35,13 @@ function shownProjectIds(page) {
 
 test('Seite lädt ohne JS-Fehler und ohne fehlende Dateien', async ({ page }) => {
   const problems = await openPage(page);
-  await expect(page.locator('.sidebar h1')).toHaveText('Christoph Bröxkes');
-  const portrait = page.locator('.portrait');
-  await expect(portrait).toHaveJSProperty('complete', true);
-  expect(await portrait.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('.hero h1')).toHaveText('Christoph Bröxkes');
+  for (const selector of ['.hero-photo', '.portrait']) {
+    const img = page.locator(selector);
+    await expect(img).toHaveJSProperty('complete', true);
+    expect(await img.evaluate((el) => /** @type {HTMLImageElement} */ (el).naturalWidth)).toBeGreaterThan(0);
+  }
   await expect(page.locator('#refGrid .ref-card').first()).toBeVisible();
   expect(problems).toEqual([]);
 });
@@ -92,97 +95,74 @@ test('Daten sind konsistent', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Kategoriebalken werden aus den Scores berechnet', async ({ page }) => {
+test('Startseite: Bild links, Infos rechts, Einblend-Effekt', async ({ page }) => {
   await openPage(page);
-  await page.locator('.chart-card').scrollIntoViewIfNeeded();
-  const fills = page.locator('#chart .cbar .bar-fill');
-  await expect(fills).toHaveCount(4);
+  const hero = page.locator('#start');
+  await expect(hero).toBeInViewport();
+  await expect(hero.locator('.hero-roles li')).toHaveText(['IT-Consultant', 'Economist', 'Teamplayer']);
+  await expect(hero.locator('.hero-location')).toHaveText('Frankfurt am Main');
+  await expect(page.locator('body')).toHaveClass(/hero-ready/);
+
+  // Bild steht links neben dem Text
+  const img = await page.locator('.hero-media').boundingBox();
+  const text = await page.locator('.hero-name').boundingBox();
+  expect(img && text && img.x + img.width <= text.x + 1).toBe(true);
+  // Nach dem Effekt ist das Bild vollständig sichtbar
+  await expect.poll(() => page.locator('.hero-photo').evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^(none|inset\(0px\))$/);
+
+  // Link führt zu „Über mich“
+  await page.locator('.hero-next').click();
+  await expect(page.locator('#ueber-mich')).toBeInViewport();
+});
+
+test('Kontakt in der Randspalte als einfache Textlinks', async ({ page }) => {
+  await openPage(page);
+  const links = page.locator('.sidebar .contact a');
+  await expect(links).toHaveText(['Lebenslauf (PDF)', 'E-Mail', 'LinkedIn', 'GitHub']);
+  await expect(page.locator('.sidebar .btn')).toHaveCount(0);
+  await expect(links.nth(1)).toHaveAttribute('href', /^mailto:/);
+});
+
+test('Skills: nach Kategorie gruppiert, sortiert, Balkenlänge aus Scores', async ({ page }) => {
+  await openPage(page);
+  const groups = page.locator('#skillGroups .skill-group');
+  await expect(groups).toHaveCount(await page.evaluate(() => Object.keys(categories).length));
+  await page.locator('#skillGroups').scrollIntoViewIfNeeded();
+
   const expected = await page.evaluate(() => {
-    const totals = {};
-    for (const skill of Object.values(skillsData)) totals[skill.category] = (totals[skill.category] || 0) + skill.score;
-    const max = Math.max(...Object.values(totals));
-    return Object.keys(categories).map((key) => (totals[key] / max) * 220);
+    const max = Math.max(...Object.values(skillsData).map((s) => s.score));
+    return Object.keys(categories).map((key) => Object.entries(skillsData)
+      .filter(([, s]) => s.category === key)
+      .sort((a, b) => b[1].score - a[1].score)
+      .map(([id, s]) => ({ id, ratio: s.score / max })));
   });
-  for (let i = 0; i < expected.length; i++) {
-    await expect.poll(() => fills.nth(i).evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(expected[i], 0);
+  for (let g = 0; g < expected.length; g++) {
+    const shown = await groups.nth(g).locator('.skill').evaluateAll((els) => els.map((el) => el.getAttribute('data-skill')));
+    expect(shown).toEqual(expected[g].map((s) => s.id));
   }
+
+  // Breite des ersten Balkens entspricht score / maxScore
+  const first = expected[0][0];
+  const skill = page.locator(`.skill[data-skill="${first.id}"]`);
+  await expect.poll(async () => {
+    const track = await skill.locator('.skill-track').boundingBox();
+    const fill = await skill.locator('.skill-fill').boundingBox();
+    return track && fill ? fill.width / track.width : 0;
+  }).toBeCloseTo(first.ratio, 2);
+  await expect(skill.locator('.skill-track')).toHaveAttribute('aria-valuenow', String(await page.evaluate((id) => skillsData[id].score, first.id)));
 });
 
-test('Legende: Mehrfachauswahl, Rücksprung zu „Alle“', async ({ page }) => {
+test('Diagramm ist nicht mehr mit den Referenzen verknüpft', async ({ page }) => {
   await openPage(page);
-  const legend = (key) => page.locator(`#legend [data-category="${key}"]`);
-  await expect(legend('all')).toHaveAttribute('aria-pressed', 'true');
-
-  await legend('reqeng').click();
-  await legend('pm').click();
-  await expect(legend('all')).toHaveAttribute('aria-pressed', 'false');
-  await expect(legend('pm')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#chart .cbar')).toHaveCount(0);
-
-  const shown = await page.locator('#chart .sbar').evaluateAll((bars) => bars.map((b) => b.getAttribute('data-skill')));
-  const expected = await page.evaluate(() => Object.entries(skillsData)
-    .filter(([, s]) => s.category === 'reqeng' || s.category === 'pm')
-    .map(([key]) => key));
-  expect([...shown].sort()).toEqual([...expected].sort());
-  const scores = await page.evaluate((keys) => keys.map((k) => skillsData[k].score), shown);
-  for (let i = 1; i < scores.length; i++) expect(scores[i]).toBeLessThanOrEqual(scores[i - 1]);
-
-  // Alle 4 gewählt → zurück zu Ebene 1
-  await legend('data').click();
-  await legend('tech').click();
-  await expect(page.locator('#chart .cbar')).toHaveCount(4);
-  await expect(legend('all')).toHaveAttribute('aria-pressed', 'true');
-
-  // „Alle“ setzt zurück
-  await legend('data').click();
-  await expect(page.locator('#chart .sbar').first()).toBeVisible();
-  await legend('all').click();
-  await expect(page.locator('#chart .cbar')).toHaveCount(4);
-
-  // Klick auf Kategoriebalken wählt die Kategorie
-  await page.locator('#chart .cbar[data-category="tech"]').click();
-  await expect(legend('tech')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#chart .sbar')).toHaveCount(await page.evaluate(() => Object.values(skillsData).filter((s) => s.category === 'tech').length));
+  await expect(page.locator('#skillGroups [data-action]')).toHaveCount(0);
+  await expect(page.locator('#skillGroups button, #skillGroups a')).toHaveCount(0);
+  await expect(page.locator('#legend, #chart, #skillCallout')).toHaveCount(0);
 });
 
-test('Skill-Filter: Hinweisbox, gefilterte Referenzen, Sprung', async ({ page }) => {
-  await openPage(page);
-  const skill = await page.evaluate(() => projects[0].skills[0]);
-  const category = await page.evaluate((s) => skillsData[s].category, skill);
-  const expected = await page.evaluate((s) => projects.filter((p) => p.skills.includes(s)).map((p) => p.id), skill);
-
-  await page.locator(`#legend [data-category="${category}"]`).click();
-  const bar = page.locator(`#chart .sbar[data-skill="${skill}"]`);
-  await bar.click();
-  await expect(bar).toHaveAttribute('aria-pressed', 'true');
-
-  const callout = page.locator('#skillCallout');
-  await expect(callout).toBeVisible();
-  const countText = expected.length === 1 ? '1 Referenz passend' : `${expected.length} Referenzen passend`;
-  await expect(callout).toContainText(countText);
-  expect((await shownProjectIds(page)).sort()).toEqual([...expected].sort());
-  await expect(page.locator('#filterText')).toContainText('Gefiltert nach');
-
-  await callout.getByRole('link', { name: 'Zu den Referenzen' }).click();
-  await expect(page.locator('#referenzen')).toBeInViewport();
-  await expect(page.locator('#referenzenTitle')).toBeFocused();
-
-  await callout.getByRole('button', { name: 'Auswahl aufheben' }).click();
-  await expect(callout).toBeHidden();
-  await expect(bar).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#filterText')).toContainText('Alle Referenzen');
-  expect(await shownProjectIds(page)).toHaveLength(await page.evaluate(() => projects.length));
-});
-
-test('Skill ohne Referenz zeigt Leerzustand', async ({ page }) => {
+test('Referenz-Leerzustand', async ({ page }) => {
   await openPage(page);
   // Unabhängig von den echten Daten: Projektliste zur Laufzeit leeren
-  await page.evaluate(() => { projects.length = 0; });
-  await page.locator('#legend [data-category="reqeng"]').click();
-  const bar = page.locator('#chart .sbar').first();
-  await expect(bar.locator('.bar-count')).toHaveText('–');
-  await bar.click();
-  await expect(page.locator('#skillCallout')).toContainText('noch keine Referenz zu diesem Skill');
+  await page.evaluate(() => { projects.length = 0; render(); });
   await expect(page.locator('#refEmpty')).toBeVisible();
   await expect(page.locator('#refGrid .ref-card')).toHaveCount(0);
 });
@@ -212,7 +192,6 @@ test('Stationsfilter: Randspalte, Kombination, Zurücksetzen, Badge', async ({ p
   // Zurücksetzen hebt beide Filter auf, nicht die Legende
   await reset.click();
   await expect(station).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#skillCallout')).toBeHidden();
   await expect(reset).toBeHidden();
   expect(await shownProjectIds(page)).toHaveLength(await page.evaluate(() => projects.length));
 
@@ -234,10 +213,13 @@ test('Skill-Tag in der Karte setzt den Skillfilter und wird hervorgehoben', asyn
   await expect(tag()).toHaveAttribute('aria-pressed', 'true');
   await expect(tag()).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(tag()).toBeFocused();
-  await expect(page.locator('#skillCallout')).toContainText(await page.evaluate((s) => skillsData[s].name, skill));
+  await expect(page.locator('#filterText')).toContainText(`Gefiltert nach ${await page.evaluate((s) => skillsData[s].name, skill)}`);
+  const expected = await page.evaluate((s) => projects.filter((p) => p.skills.includes(s)).map((p) => p.id), skill);
+  expect((await shownProjectIds(page)).sort()).toEqual([...expected].sort());
   await tag().click();
   await expect(tag()).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#skillCallout')).toBeHidden();
+  await expect(page.locator('#filterText')).toContainText('Alle Referenzen');
+  await expect(page.locator('#resetFilters')).toBeHidden();
 });
 
 test('Details einer Referenz auf- und zuklappen', async ({ page }) => {
@@ -331,11 +313,6 @@ test('Layout: Randspalte sticky (Desktop) bzw. oben (Mobil), kein horizontales S
   }
 
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(await overflow()).toBeLessThanOrEqual(0);
-  // auch mit vielen Skill-Balken (Diagramm scrollt intern)
-  await page.locator('#legend [data-category="data"]').click();
-  await page.locator('#legend [data-category="tech"]').click();
-  await expect(page.locator('#chart .sbar').first()).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
 

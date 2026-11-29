@@ -4,9 +4,11 @@
 
 const profile = {
     name: 'Christoph Bröxkes',
-    tagline: 'IT Consultant. Economist. Teamplayer.',
+    // Startseite: Zeilen unter dem Namen (Reihenfolge = Anzeige)
+    roles: ['IT-Consultant', 'Economist', 'Teamplayer'],
     location: 'Frankfurt am Main',
-    photo: 'Portrait.jpg',
+    heroPhoto: 'ganzkoerper.jpg',   // großes Bild auf der Startseite
+    photo: 'Portrait.jpg',          // kleines Bild in der Randspalte
     cv: { href: 'CV_BroexkesC.pdf', download: 'CV_Christoph_Broexkes.pdf' },
     contact: {
         email: 'christoph.broexkes@yahoo.de',
@@ -53,7 +55,7 @@ const profile = {
         { title: 'Home Lab', description: 'Raspberry-Pi-Server mit Docker-Containern', tech: ['Docker', 'Linux'] },
         { title: 'Handball-Spielbericht-Generator', description: 'Erzeugt aus Spieldaten automatisch einen Spielbericht', tech: ['Python', 'Streamlit', 'KI/LLMs'] },
         { title: 'Immobilien-Wirtschaftlichkeitsanalyse', description: 'Rechnet Kauf, Finanzierung und Rendite einer Immobilie durch', tech: ['Python', 'Streamlit'] },
-        { title: 'Diese Website', description: 'Statische Portfolio-Seite mit interaktivem Skill-Diagramm, agentisch mit Claude Code entwickelt', tech: ['HTML', 'CSS', 'JavaScript', 'Git', 'Playwright'] }
+        { title: 'Diese Website', description: 'Statische Portfolio-Seite mit filterbaren Projekt-Referenzen, agentisch mit Claude Code entwickelt', tech: ['HTML', 'CSS', 'JavaScript', 'Git', 'Playwright'] }
     ],
     hobbies: ['Handball', 'Fitnesstraining', 'Segeln', 'Surfen', 'Wandern'],
     footer: '© 2026 Christoph Bröxkes | IT Consultant'
