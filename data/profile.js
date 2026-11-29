@@ -23,7 +23,8 @@ const profile = {
     // Werdegang (Zeitleiste, neueste zuerst; Klick öffnet ein Fenster mit Details).
     // stations: filterbar – projects[*].station verweist auf id; Reihenfolge = Anzeige.
     // Optional: summary (kurze Zeile in der Zeitleiste), positions (Stufen innerhalb der Station),
-    // highlights (Stichpunkte im Fenster).
+    // highlights (Stichpunkte im Fenster), student: true (erst nach Klick auf
+    // „Studentische Tätigkeiten anzeigen“ sichtbar, bleibt filterbar).
     stations: [
         { id: 'sbroker', title: 'Business Analyst', org: 'S Broker AG & Co. KG', orgShort: 'S Broker', location: 'Wiesbaden', badge: 'S Broker', from: '2026-10', to: null },
         { id: 'adesso', title: 'IT Consultant', org: 'adesso SE', orgShort: 'adesso SE', location: 'Kiel', badge: 'adesso SE', from: '2023-07', to: '2026-09',
@@ -33,11 +34,12 @@ const profile = {
                 { title: 'Associate IT Consultant, Public Sector', from: '2023-07', to: '2025-03' }
             ],
             highlights: ['Requirements Engineering', 'Business Process Analysis & Modelling', 'Stakeholder Management', 'Workshop-Moderation'] },
-        { id: 'dataport', title: 'Werkstudent Consulting Strategie & Innovation', org: 'Dataport AöR', orgShort: 'Dataport AöR', location: 'Kiel', badge: 'Dataport · Werkstudent', from: '2022-04', to: '2023-04',
+        { id: 'dataport', title: 'Werkstudent Consulting Strategie & Innovation', org: 'Dataport AöR', orgShort: 'Dataport AöR', location: 'Kiel', badge: 'Dataport · Werkstudent', from: '2022-04', to: '2023-04', student: true,
             summary: 'Reporting und Nutzungsanalyse im PMO',
             highlights: ['Reporting für Lenkungsgruppe und Projektmanagement-Ausschuss', 'Sicherung der Datenqualität auf dem SharePoint', 'Analyse der Nutzerstatistiken des Serviceportals in Matomo Analytics'] }
     ],
-    // Weitere Stationen ohne Referenzen (nicht filterbar), gleiche Felder wie stations
+    // Studentische Tätigkeiten ohne Referenzen (nicht filterbar), gleiche Felder wie stations;
+    // stehen mit den student-Stationen in der aufklappbaren Liste
     studentJobs: [
         { id: 'dekra', title: 'Praktikum Strategisches Marketing', org: 'DEKRA SE', location: 'Stuttgart', from: '2020-04', to: '2020-07',
             summary: 'Markt- und Wettbewerbsanalyse',

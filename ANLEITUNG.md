@@ -41,7 +41,7 @@ tests/site.spec.js    automatische Tests
 | Startseite | Dunkelgrüne Bühne: Name, Rollen, Ort links, freigestelltes Porträt rechts unten bündig an der Bühnenkante | `profile.name`, `profile.roles`, `profile.location`, `profile.heroPhoto` |
 | Kopfleiste | Kleines Foto, Name, Lebenslauf (PDF), E-Mail, LinkedIn, GitHub – bleibt nach der Startseite beim Scrollen oben stehen | `profile.photo`, `profile.name`, `profile.cv`, `profile.contact` |
 | Über mich | Kurzbeschreibung, Skills: je Kategorie ein Balken, aufgeklappt die einzelnen Skills mit grünem Haken; Klick auf einen Skill öffnet ein Fenster, wo er angewendet wurde | `profile.intro`, `skillsData`, `categories`, `projects` |
-| Werdegang | Zeitleiste aller Stationen (neueste oben) mit Zähler „N Referenzen“; Klick öffnet ein Fenster mit Details | `profile.stations`, `profile.studentJobs` |
+| Werdegang | Zeitleiste der Stationen (neueste oben) mit Zähler „N Referenzen“; studentische Tätigkeiten erst nach Klick auf „Studentische Tätigkeiten anzeigen“; Klick auf eine Station öffnet ein Fenster mit Details | `profile.stations`, `profile.studentJobs` |
 | Zertifikate & Schulungen | Zwei schlichte Listen untereinander, neueste zuerst | `profile.certificates`, `profile.trainings` |
 | Ausbildung | Zeitleiste wie beim Werdegang; Klick öffnet ein Fenster mit Details | `profile.education` |
 | Referenzen | Projektkarten, filterbar nach Station und Skill; „Details anzeigen“ öffnet ein Fenster (Modal) | `projects` |
@@ -146,12 +146,14 @@ im Abschnitt „Werdegang“ – die neueste Station also **oben** einfügen.
 | `summary` | optional: kurze Zeile rechts in der Zeitleiste |
 | `highlights` | optional: Stichpunkte im Fenster („Schwerpunkte“) |
 | `positions` | optional: Stufen innerhalb der Firma, z. B. `[{ title: 'Associate IT Consultant', from: '2023-07', to: '2025-03' }]` |
+| `student: true` | optional: erscheint erst nach Klick auf „Studentische Tätigkeiten anzeigen“ (bleibt filterbar) |
 
 **Nicht vergessen:** Bei der bisher aktuellen Station `to: null` durch das Enddatum ersetzen,
 z. B. `to: '2027-03'`.
 
-Stationen **ohne** Referenzen (nicht filterbar, z. B. Praktika) stehen in der Liste `studentJobs`.
-Sie erscheinen in derselben Zeitleiste, nach Datum einsortiert. `id` muss eindeutig sein:
+Studentische Tätigkeiten **ohne** Referenzen (nicht filterbar, z. B. Praktika) stehen in der Liste
+`studentJobs`. Sie erscheinen zusammen mit den `student: true`-Stationen erst nach Klick auf
+„Studentische Tätigkeiten anzeigen“, nach Datum sortiert. `id` muss eindeutig sein:
 
 ```js
         { id: 'firma', title: 'Praktikum …', org: 'Firma', location: 'Ort', from: '2020-04', to: '2020-07',

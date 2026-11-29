@@ -423,6 +423,20 @@ test('Skill-Fenster: Einträge der Grundlage springen an ihre Stelle auf der Sei
     return profile.certificates[i].name;
   }, targetId));
 
+  // Ziel in der zugeklappten Liste: Liste öffnet sich beim Sprung
+  const studentKey = await page.evaluate(() => Object.keys(skillsData).find((k) =>
+    (skillsData[k].references || []).some((r) => r.type === 'job' && r.company.startsWith('Dataport'))));
+  expect(studentKey).toBeTruthy();
+  await expect(page.locator('#studentList')).toBeHidden();
+  const studentCat = await page.evaluate((k) => skillsData[k].category, studentKey);
+  const catBtn = page.locator(`#skillGroups .skill-cat[data-category="${studentCat}"] .skill-cat-btn`);
+  if ((await catBtn.getAttribute('aria-expanded')) !== 'true') await catBtn.click();
+  await page.locator(`#skillGroups .skill[data-skill="${studentKey}"] .skill-btn`).click();
+  await modal.locator('.modal-jump[data-target="station-dataport"]').first().click();
+  await expect(page.locator('#studentList')).toBeVisible();
+  await expect(page.locator('#toggleStudents')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#station-dataport')).toBeFocused();
+
   // Berufserfahrung springt zur Station im Werdegang
   await page.locator(`#skillGroups .skill[data-skill="${key}"] .skill-btn`).click();
   const job = modal.locator('.modal-jump[data-target^="station-"]').first();
@@ -434,30 +448,49 @@ test('Skill-Fenster: Einträge der Grundlage springen an ihre Stelle auf der Sei
 
 test('Werdegang und Ausbildung als Zeitleiste, Klick öffnet Details aus dem Lebenslauf', async ({ page }) => {
   await openPage(page);
-  // Werdegang: alle Stationen (filterbare + weitere), neueste zuerst
-  const expected = await page.evaluate(() => [...profile.stations, ...profile.studentJobs]
-    .sort((a, b) => b.from.localeCompare(a.from)).map((e) => e.id));
-  const shown = await page.locator('#stationList .timeline-entry').evaluateAll((els) => els.map((el) => el.getAttribute('data-id')));
-  expect(shown).toEqual(expected);
+  // Werdegang: zunächst nur die Stationen ohne student-Markierung, neueste zuerst
+  const { main, students } = await page.evaluate(() => {
+    const all = [...profile.stations, ...profile.studentJobs.map((j) => ({ ...j, student: true }))]
+      .sort((a, b) => b.from.localeCompare(a.from));
+    return { main: all.filter((e) => !e.student).map((e) => e.id), students: all.filter((e) => e.student).map((e) => e.id) };
+  });
+  const ids = (sel) => page.locator(`${sel} .timeline-entry`).evaluateAll((els) => els.map((el) => el.getAttribute('data-id')));
+  expect(await ids('#stationList')).toEqual(main);
+  expect(students).toContain('dataport');
+
+  // Studentische Tätigkeiten erst nach Klick auf die Erweiterung
+  const toggle = page.locator('#toggleStudents');
+  await expect(page.locator('#studentList')).toBeHidden();
+  await expect(toggle).toHaveText(`Studentische Tätigkeiten (${students.length}) anzeigen`);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toHaveText('Studentische Tätigkeiten ausblenden');
+  await expect(page.locator('#studentList')).toBeVisible();
+  expect(await ids('#studentList')).toEqual(students);
   await expect(page.locator('#stationList .timeline-entry[data-id="adesso"]')).toContainText('adesso SE, Kiel');
   await expect(page.locator('#stationList .timeline-entry[data-id="adesso"] .tl-date')).toHaveText('07/2023bis 09/2026');
   await expect(page.locator('#stationList .timeline-entry[data-id="sbroker"] .tl-date')).toHaveText('10/2026heute');
 
   // Station ohne Referenzen (Praktikum) öffnet Fenster mit Stichpunkten, ohne Filter-Button
   const modal = page.locator('#modal');
-  await page.locator('#stationList .timeline-entry[data-id="dekra"]').click();
+  await page.locator('#studentList .timeline-entry[data-id="dekra"]').click();
   await expect(modal).toBeVisible();
   await expect(modal.locator('#modalTitle')).toHaveText('Praktikum Strategisches Marketing');
   await expect(modal.locator('.modal-bullets li')).toHaveCount(3);
   await expect(modal.locator('[data-action="show-station-refs"]')).toHaveCount(0);
   await modal.locator('.modal-close').click();
-  await expect(page.locator('#stationList .timeline-entry[data-id="dekra"]')).toBeFocused();
+  await expect(page.locator('#studentList .timeline-entry[data-id="dekra"]')).toBeFocused();
 
   // adesso: Stufen im Unternehmen
   await page.locator('#stationList .timeline-entry[data-id="adesso"]').click();
   await expect(modal.locator('.modal-rows li')).toHaveCount(2);
   await expect(modal).toContainText('Associate IT Consultant, Public Sector');
   await page.keyboard.press('Escape');
+
+  // Wieder einklappen
+  await toggle.click();
+  await expect(page.locator('#studentList')).toBeHidden();
 
   // Ausbildung: Zeitleiste, Fenster mit Masterarbeit
   await expect(page.locator('#educationList .timeline-entry')).toHaveCount(await page.evaluate(() => profile.education.length));
