@@ -10,12 +10,15 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Startseite: Ganzkörperbild links, wichtigste Infos rechts (Inhalte aus data/profile.js) -->
+    <!-- Startseite: freigestelltes Bild vor grünem Lichtschein, Name, Kennzahlen (Inhalte aus data/profile.js) -->
     <header class="hero" id="start">
-        <div class="hero-inner">
-            <div class="hero-media" id="heroMedia"></div>
+        <div class="hero-stage">
+            <div class="hero-glow" aria-hidden="true"></div>
             <div class="hero-text" id="heroText"></div>
+            <div class="hero-media" id="heroMedia"></div>
+            <p class="hero-claim" id="heroClaim"></p>
         </div>
+        <ul class="hero-stats" id="heroStats" aria-label="Kennzahlen"></ul>
     </header>
 
     <div class="layout">

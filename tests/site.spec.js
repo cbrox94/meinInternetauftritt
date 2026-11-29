@@ -95,28 +95,53 @@ test('Daten sind konsistent', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Startseite: Bild links, Infos rechts, Einblend-Effekt', async ({ page }) => {
+test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblend-Effekt', async ({ page, isMobile }) => {
   await openPage(page);
   const hero = page.locator('#start');
   await expect(hero).toBeInViewport();
+  await expect(hero.locator('h1')).toHaveText('Christoph Bröxkes');
   await expect(hero.locator('.hero-roles li')).toHaveText(['IT-Consultant', 'Economist', 'Teamplayer']);
   await expect(hero.locator('.hero-location')).toHaveText('Frankfurt am Main');
   // Stecknadel-Symbol steht vor dem Ort
-  const pin = hero.locator('.hero-location .pin-icon');
-  await expect(pin).toBeVisible();
+  await expect(hero.locator('.hero-location .pin-icon')).toBeVisible();
   expect(await hero.locator('.hero-location').evaluate((el) => el.firstElementChild && el.firstElementChild.classList.contains('pin-icon'))).toBe(true);
   await expect(page.locator('body')).toHaveClass(/hero-ready/);
 
-  // Bild steht links neben dem Text
-  const img = await page.locator('.hero-media').boundingBox();
-  const text = await page.locator('.hero-name').boundingBox();
-  expect(img && text && img.x + img.width <= text.x + 1).toBe(true);
-  // Nach dem Effekt ist das Bild vollständig sichtbar
-  await expect.poll(() => page.locator('.hero-photo').evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^(none|inset\(0px\))$/);
+  // Freigestelltes Bild (transparent) ist geladen und nach dem Effekt voll sichtbar
+  const photo = page.locator('.hero-photo');
+  await expect(photo).toHaveAttribute('src', /\.webp$/);
+  await expect.poll(() => photo.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await expect(photo).toBeInViewport();
+
+  // Desktop: Name links neben dem Bild, Claim rechts; Mobil: Name über dem Bild
+  const img = await photo.boundingBox();
+  const name = await hero.locator('.hero-name').boundingBox();
+  expect(img && name).toBeTruthy();
+  if (isMobile) {
+    expect(name.y + name.height <= img.y + 1).toBe(true);
+  } else {
+    expect(name.x < img.x).toBe(true);
+    const claim = await hero.locator('.hero-claim').boundingBox();
+    expect(claim && claim.x >= img.x + img.width * 0.5).toBe(true);
+  }
 
   // Link führt zu „Über mich“
-  await page.locator('.hero-next').click();
+  await hero.locator('.hero-next').click();
   await expect(page.locator('#ueber-mich')).toBeInViewport();
+});
+
+test('Startseite: Kennzahlen werden aus den Daten berechnet', async ({ page }) => {
+  await openPage(page);
+  const values = await page.locator('#heroStats .hero-stat-value').allTextContents();
+  const expected = await page.evaluate(() => [
+    `${experienceYears()}+`, String(projects.length), String(profile.certificates.length), String(profile.trainings.length)
+  ]);
+  expect(values).toEqual(expected);
+  // Berufserfahrung: volle Jahre seit der ersten nicht-studentischen Station
+  const years = await page.evaluate(() => [experienceYears(new Date(2026, 5, 1)), experienceYears(new Date(2026, 6, 1))]);
+  const start = await page.evaluate(() => profile.stations.filter((s) => !s.student).map((s) => s.from).sort()[0]);
+  expect(start).toBe('2023-07');
+  expect(years).toEqual([2, 3]);
 });
 
 test('Kontakt in der Randspalte als einfache Textlinks', async ({ page }) => {

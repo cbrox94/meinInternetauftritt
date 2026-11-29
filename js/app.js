@@ -101,18 +101,48 @@ function pinIcon() {
 // Statische Bereiche (einmalig beim Laden)
 // ==========================================================================
 
+/** Volle Jahre Berufserfahrung seit Beginn der ersten (nicht-studentischen) Station */
+function experienceYears(today = new Date()) {
+    const start = profile.stations.filter((s) => !s.student).map((s) => s.from).sort()[0];
+    const [year, month] = start.split('-').map(Number);
+    const months = (today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month);
+    return Math.max(0, Math.floor(months / 12));
+}
+
+/** Kennzahlen unter der Startseite – werden aus den Daten berechnet */
+function heroStats() {
+    return [
+        { value: `${experienceYears()}+`, label: 'Jahre Berufserfahrung' },
+        { value: String(projects.length), label: 'Projekt-Referenzen' },
+        { value: String(profile.certificates.length), label: 'Zertifikate' },
+        { value: String(profile.trainings.length), label: 'Weiterbildungen' }
+    ];
+}
+
 function renderHero() {
     $('#heroMedia').append(
-        h('img', { class: 'hero-photo', src: profile.heroPhoto, alt: `${profile.name} am Wasser`, width: 1080, height: 1620 })
+        h('img', { class: 'hero-photo', src: profile.heroPhoto, alt: profile.name, width: 377, height: 986, fetchpriority: 'high' })
     );
     $('#heroText').append(
-        h('h1', { class: 'hero-name', text: profile.name }),
+        h('p', { class: 'hero-hello', text: 'Hallo, ich bin' }),
+        h('h1', { class: 'hero-name' },
+            // Je Namensteil eine Zeile; Leerzeichen dazwischen, damit Screenreader den Namen korrekt lesen
+            profile.name.split(' ').map((part, i) => [i ? ' ' : null, h('span', { text: part })])
+        ),
         h('ul', { class: 'hero-roles', 'aria-label': 'Profil' },
             profile.roles.map((role) => h('li', { text: role }))
         ),
         h('p', { class: 'hero-location' }, pinIcon(), profile.location),
-        h('a', { class: 'hero-next', href: '#ueber-mich', text: 'Über mich' })
+        h('div', { class: 'hero-actions' },
+            h('a', { class: 'hero-btn hero-btn-primary hero-next', href: '#ueber-mich', text: 'Über mich' }),
+            h('a', { class: 'hero-btn', href: `mailto:${profile.contact.email}`, text: 'Kontakt' })
+        )
     );
+    $('#heroClaim').append(...profile.claim.split('\n').map((line) => h('span', { text: line })));
+    $('#heroStats').append(...heroStats().map((stat) => h('li', { class: 'hero-stat' },
+        h('span', { class: 'hero-stat-value', text: stat.value }),
+        h('span', { class: 'hero-stat-label', text: stat.label })
+    )));
 
     // Einblend-Effekt: Klasse erst setzen, wenn das Bild geladen ist
     const img = $('.hero-photo');
