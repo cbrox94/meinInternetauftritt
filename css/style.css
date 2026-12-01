@@ -645,8 +645,37 @@ button {
     line-height: 1.65;
 }
 
-.intro p + p {
+.intro > p:not(:first-child) {
     color: var(--muted);
+}
+
+/* Liste mit Haken (z. B. Kernkompetenzen) */
+.intro-list {
+    max-width: 760px;
+}
+
+.intro-list-title {
+    font-weight: 600;
+}
+
+.intro-list ul {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.intro-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.intro-list .check-icon {
+    margin-top: 3px;
 }
 
 /* ==========================================================================

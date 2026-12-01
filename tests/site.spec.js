@@ -142,6 +142,18 @@ test('Startseite: Name, Rollen, Ort mit Stecknadel, freigestelltes Bild, Einblen
   await expect(page.locator('#ueber-mich')).toBeInViewport();
 });
 
+test('Über mich: Absätze und Liste mit Haken aus profile.intro', async ({ page }) => {
+  await openPage(page);
+  const intro = await page.evaluate(() => profile.intro);
+  const profil = page.locator('#profil');
+  await expect(profil.locator(':scope > p')).toHaveCount(intro.filter((e) => typeof e === 'string').length);
+  for (const block of intro.filter((e) => typeof e !== 'string')) {
+    const list = profil.locator('.intro-list').filter({ hasText: block.heading });
+    await expect(list.locator('li')).toHaveText(block.list);
+    await expect(list.locator('li svg.check-icon')).toHaveCount(block.list.length);
+  }
+});
+
 test('Kopfleiste: Porträt und Kontakt-Textlinks, nach der Startseite immer sichtbar', async ({ page }) => {
   await openPage(page);
   const topbar = page.locator('#topbar');

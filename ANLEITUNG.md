@@ -85,18 +85,27 @@ Tipp: Am einfachsten kopierst du einen vorhandenen Eintrag und passt ihn an.
 
 ### 3.1 Kurzbeschreibung („Über mich“) ändern
 
-Datei: `data/profile.js`, Feld `intro`. Jede Zeile in der Liste wird ein eigener Absatz.
-Der erste Absatz erscheint etwas dunkler, alle weiteren etwas heller.
+Datei: `data/profile.js`, Feld `intro`. Jeder Text in Anführungszeichen wird ein eigener Absatz.
+Der erste Absatz erscheint etwas dunkler, alle weiteren etwas heller. Eine Aufzählung mit
+grünen Haken (z. B. „Meine Kernkompetenzen“) schreibst du als Block mit `heading` und `list`:
 
 ```js
     intro: [
         'Erster Absatz …',
-        'Zweiter Absatz …'
+        'Zweiter Absatz …',
+        {
+            heading: 'Meine Kernkompetenzen:',
+            list: [
+                'Erster Punkt',
+                'Zweiter Punkt'
+            ]
+        },
+        'Absatz nach der Liste …'
     ],
 ```
 
-Einen dritten Absatz fügst du hinzu, indem du nach dem zweiten ein Komma setzt und eine
-weitere Zeile in Anführungszeichen ergänzt.
+Zwischen den Einträgen steht immer ein Komma. Die Reihenfolge in der Datei ist die Reihenfolge
+auf der Seite.
 
 ### 3.2 Startseite ändern (Rollen, Ort, Bild)
 
