@@ -326,10 +326,19 @@ function toggleCategory(button) {
     list.hidden = !expanded;
 }
 
+/** „Über mich“: String = Absatz, { heading, list } = Überschrift + Liste mit Haken */
+function introBlock(entry) {
+    if (typeof entry === 'string') return h('p', { text: entry });
+    return h('div', { class: 'intro-list' }, [
+        h('p', { class: 'intro-list-title', text: entry.heading }),
+        h('ul', {}, entry.list.map((text) => h('li', {}, [checkIcon(), h('span', { text })])))
+    ]);
+}
+
 function renderStatic() {
     renderHero();
 
-    $('#profil').append(...profile.intro.map((text) => h('p', { text })));
+    $('#profil').append(...profile.intro.map(introBlock));
     renderTopbar();
     renderSkills();
     renderCv();

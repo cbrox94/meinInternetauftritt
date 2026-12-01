@@ -16,9 +16,21 @@ const profile = {
         linkedin: 'https://www.linkedin.com/in/christoph-bröxkes-99820a202',
         github: 'https://github.com/cbrox94'
     },
+    // „Über mich“: Strings = Absätze (der erste hervorgehoben), { heading, list } = Liste mit Haken
     intro: [
-        'Studierter Ökonom (Economics M.Sc.) mit Nebenfach Informatik und Schwerpunkt in Statistik & Ökonometrie.',
-        'Seit Oktober 2026 als Business Analyst bei S Broker in Wiesbaden. Zuvor drei Jahre IT Consulting bei adesso SE, eingesetzt vor allem als Requirements Engineer und Product Owner in agilen Softwareprojekten.'
+        'Business Analyst beim S Broker in Wiesbaden, ausgebildeter Ökonom (M.Sc. Economics, Nebenfach Informatik).',
+        'Ich verbinde wirtschaftlich-strategisches Denken mit technischem Verständnis und arbeite am liebsten dort, wo Fachbereich und IT zusammenkommen.',
+        'Zuvor war ich IT Consultant bei der adesso SE und dort vor allem als Requirements Engineer und Product Owner in agilen Softwareprojekten und Digitalisierungsinitiativen tätig.',
+        {
+            heading: 'Meine Kernkompetenzen:',
+            list: [
+                'Anforderungen erheben, strukturieren und priorisieren',
+                'Geschäftsprozesse modellieren und optimieren',
+                'Prozesse optimieren & automatisieren',
+                'Reporting und Dashboards'
+            ]
+        },
+        'Wichtig ist mir außerdem gute Zusammenarbeit im Team. Ich baue gern (agile) Arbeitsweisen und Routinen in Teams auf. Ich bin überzeugt davon, dass klare Verantwortlichkeiten und feste Routinen die Basis für ein gutes Miteinander sind.'
     ],
     // Werdegang (Zeitleiste, neueste zuerst; Klick öffnet ein Fenster mit Details).
     // stations: filterbar – projects[*].station verweist auf id; Reihenfolge = Anzeige.
