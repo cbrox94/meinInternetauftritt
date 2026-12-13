@@ -30,7 +30,7 @@ const profile = {
                 'Reporting und Dashboards'
             ]
         },
-        'Wichtig ist mir außerdem gute Zusammenarbeit im Team. Ich baue gern (agile) Arbeitsweisen und Routinen in Teams auf. Ich bin überzeugt davon, dass klare Verantwortlichkeiten und feste Routinen die Basis für ein gutes Miteinander sind.'
+        'Wichtig ist mir außerdem gute Zusammenarbeit im Team. Ich baue gern (agile) Arbeitsweisen und Routinen in Teams auf. Ich bin überzeugt davon, dass klar definierte Verantwortlichkeiten und feste Routinen die Basis für ein gutes Miteinander sind.'
     ],
     // Werdegang (Zeitleiste, neueste zuerst; Klick öffnet ein Fenster mit Details).
     // stations: filterbar – projects[*].station verweist auf id; Reihenfolge = Anzeige.
@@ -38,7 +38,8 @@ const profile = {
     // highlights (Stichpunkte im Fenster), student: true (erst nach Klick auf
     // „Studentische Tätigkeiten anzeigen“ sichtbar, bleibt filterbar).
     stations: [
-        { id: 'sbroker', title: 'Business Analyst', org: 'S Broker AG & Co. KG', orgShort: 'S Broker', location: 'Wiesbaden', badge: 'S Broker', from: '2026-10', to: null },
+        { id: 'sbroker', title: 'Business Analyst', org: 'S Broker AG & Co. KG', orgShort: 'S Broker', location: 'Wiesbaden', badge: 'S Broker', from: '2026-10', to: null,
+            highlights: ['Anforderungsmanagement, Incidentmanagement, Testing', 'Konzeptentwicklung & Lösungsdesign', 'Lösungsarchitektur & Prozessoptimierung']},
         { id: 'adesso', title: 'IT Consultant', org: 'adesso SE', orgShort: 'adesso SE', location: 'Kiel', badge: 'adesso SE', from: '2023-07', to: '2026-09',
             summary: 'Requirements Engineer und Product Owner im Public Sector',
             positions: [
