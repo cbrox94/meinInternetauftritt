@@ -18,16 +18,16 @@ const profile = {
     },
     // „Über mich“: Strings = Absätze (der erste hervorgehoben), { heading, list } = Liste mit Haken
     intro: [
-        'Business Analyst beim S Broker in Wiesbaden, ausgebildeter Ökonom (M.Sc. Economics, Nebenfach Informatik).',
-        'Ich verbinde wirtschaftlich-strategisches Denken mit technischem Verständnis und arbeite am liebsten dort, wo Fachbereich und IT zusammenkommen.',
+        'Business Analyst beim S Broker in Wiesbaden & studierter Ökonom (M.Sc. Economics, Nebenfach Informatik).',
+        'Ich verbinde wirtschaftlich-strategisches Denken mit technischem Verständnis. Ich arbeite am liebsten dort, wo Fachbereich und IT zusammenkommen.',
         'Zuvor war ich IT Consultant bei der adesso SE und dort vor allem als Requirements Engineer und Product Owner in agilen Softwareprojekten und Digitalisierungsinitiativen tätig.',
         {
             heading: 'Meine Kernkompetenzen:',
             list: [
                 'Anforderungen erheben, strukturieren und priorisieren',
                 'Geschäftsprozesse modellieren und optimieren',
-                'Prozesse optimieren & automatisieren',
-                'Reporting und Dashboards'
+                'Prozesse automatisieren, auch unter dem Einsatz von KI.',
+                'Reporting, Dashboards & Datenanalysen'
             ]
         },
         'Wichtig ist mir außerdem gute Zusammenarbeit im Team. Ich baue gern (agile) Arbeitsweisen und Routinen in Teams auf. Ich bin überzeugt davon, dass klar definierte Verantwortlichkeiten und feste Routinen die Basis für ein gutes Miteinander sind.'
@@ -87,11 +87,10 @@ const profile = {
     ],
     // description: Zeile in der Liste; details (optional): Absätze im Fenster; link (optional): Code/Website
     sideProjects: [
-        { id: 'homelab', title: 'Home Lab', description: 'Raspberry-Pi-Server mit Docker-Containern', tech: ['Docker', 'Linux'] },
-        { id: 'handball', title: 'Handball-Spielbericht-Generator', description: 'Erzeugt aus Spieldaten automatisch einen Spielbericht', tech: ['Python', 'Streamlit', 'KI/LLMs'] },
-        { id: 'immobilien', title: 'Immobilien-Wirtschaftlichkeitsanalyse', description: 'Rechnet Kauf, Finanzierung und Rendite einer Immobilie durch', tech: ['Python', 'Streamlit', 'pandas'],
+        { id: 'handball', title: 'Handball-Spielbericht-Generator', description: 'Ein KI-gestützter Spielbericht-Generator für den Handball: Er holt die Spieldaten automatisch über die Sportdata-API von handball.net und erstellt daraus Berichte für Instagram, WhatsApp und die Vereinswebsite.', details: ['Nach jedem Spiel einen Bericht zu schreiben kostet Zeit, und oft braucht man ihn in mehreren Fassungen. Dieses Tool nimmt einem die Arbeit ab: Es ruft die offiziellen Spieldaten über die Sportdata-API von handball.net ab und lässt daraus per KI passende Texte erstellen, als kurzen Instagram-Post, als kompakte WhatsApp-Nachricht oder als ausführlichen Spielbericht. Die erste Version lief noch über das Auslesen von PDFs mit einem Streamlit-Frontend. Inzwischen habe ich das Tool von Grund auf neu aufgebaut, damit es robuster läuft und sich leichter erweitern lässt. Als Nächstes kommen unter anderem automatische Gegneranalysen.'], tech: ['Python', 'Streamlit', 'KI/LLMs'] },
+        { id: 'immobilien', title: 'Immobilien-Wirtschaftlichkeitsanalyse', tech: ['Python', 'Streamlit', 'pandas'],
             details: [
-                'Streamlit-App für private Immobilieninvestoren: rechnet Finanzierung (Zins und Tilgung), monatliche Deckung und steuerliche Effekte einer Immobilie durch.',
+                'Streamlit-App für private Immobilien investoren: rechnet Finanzierung (Zins und Tilgung), monatliche Deckung und steuerliche Effekte einer Immobilie durch.',
                 'Die Berechnungslogik ist von der Oberfläche getrennt und mit Unit-Tests abgesichert. Code-Review, Umsetzung und Tests laufen als Agenten-Pipeline mit Claude Code.'
             ],
             link: { href: 'https://github.com/cbrox94/Immobilienrechner', text: 'Code auf GitHub' } },
@@ -101,7 +100,8 @@ const profile = {
                 'Automatisch geprüft mit Playwright-Tests für Desktop und Mobil sowie HTML-Lint – bei jedem Pull Request als GitHub Action.',
                 'Agentisch mit Claude Code entwickelt: Änderungen entstehen als Auftrag in natürlicher Sprache und gehen per Pull Request live.'
             ],
-            link: { href: 'https://github.com/cbrox94/meinInternetauftritt', text: 'Code auf GitHub' } }
+            link: { href: 'https://github.com/cbrox94/meinInternetauftritt', text: 'Code auf GitHub' } },
+         { id: 'homelab', title: 'Home Lab', description: 'Raspberry-Pi-Server mit Docker-Containern', tech: ['Docker', 'Linux'] },
     ],
     // Ausgleich: Emoji + Name (Emoji nur Dekoration, wird von Screenreadern übersprungen)
     hobbies: [
