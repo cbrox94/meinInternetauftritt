@@ -386,7 +386,35 @@ function projectDetails(project) {
         ['Aufgaben', project.tasks],
         ['Ergebnis', project.result],
         ['Team', project.team]
-    ].filter(([, value]) => value);
+    ].filter(([, value]) => value && value.length);
+}
+
+/** Markierungen im Text: **fett**, *kursiv*, __unterstrichen__ (auch verschachtelt) → DOM-Knoten.
+    * und __ zählen nur an Wortgrenzen, damit z. B. „Bürger*innen“ unverändert bleibt. */
+function richText(text) {
+    const pattern = /\*\*(\S|\S.*?\S)\*\*(?!\*)|__(\S|\S.*?\S)__|\*(?!\s)((?:[^*]|\*\*[^*]+\*\*)+)\*/g;
+    const isWord = (char) => Boolean(char) && /[\p{L}\p{N}]/u.test(char);
+    const nodes = [];
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(text))) {
+        const [all, bold, underline, italic] = match;
+        const inWord = isWord(text[match.index - 1]) || isWord(text[match.index + all.length]);
+        if (!bold && (inWord || /\s$/.test(underline || italic))) {
+            pattern.lastIndex = match.index + 1;
+            continue;
+        }
+        nodes.push(text.slice(last, match.index),
+            h(bold ? 'strong' : underline ? 'u' : 'em', {}, richText(bold || underline || italic)));
+        last = pattern.lastIndex;
+    }
+    nodes.push(text.slice(last));
+    return nodes.filter(Boolean);
+}
+
+/** Einzelner Text oder Liste von Texten → je Text ein Absatz */
+function paragraphs(value) {
+    return [value].flat().map((text) => h('p', {}, richText(text)));
 }
 
 // ==========================================================================
@@ -433,7 +461,7 @@ function openDetails(id) {
         h('p', { class: 'modal-meta', text: [project.context, project.role].filter(Boolean).join(' · ') }),
         project.summary ? h('p', { class: 'modal-summary', text: project.summary }) : null,
         h('dl', { class: 'card-details' },
-            projectDetails(project).map(([label, value]) => [h('dt', { text: label }), h('dd', { text: value })])
+            projectDetails(project).map(([label, value]) => [h('dt', { text: label }), h('dd', {}, paragraphs(value))])
         ),
         h('ul', { class: 'modal-tags', 'aria-label': 'Skills' },
             project.skills.map((skill) => h('li', { text: skillsData[skill].name }))

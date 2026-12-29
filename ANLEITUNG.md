@@ -204,6 +204,25 @@ das neueste Projekt zuerst.
 | `situation`, `tasks`, `result`, `team` | nein | Details im Fenster „Details anzeigen“; weglassen oder `''` = nicht angezeigt |
 | `skills` | ja | Liste von Skill-Kennungen aus `data/skills.js` (die Schlüssel in Anführungszeichen, z. B. `'python'`) |
 
+**Absätze und Formatierung** (nur in `situation`, `tasks`, `result`, `team`): Für mehrere Absätze statt
+eines Textes eine Liste in eckigen Klammern schreiben – jeder Text in Anführungszeichen wird ein Absatz,
+dazwischen steht ein Komma:
+
+```js
+        situation: [
+            'Erster Absatz mit einem **fetten** Begriff.',
+            'Zweiter Absatz, *kursiv* und __unterstrichen__.'
+        ],
+```
+
+| Schreibweise | Ergebnis |
+|---|---|
+| `**Text**` | fett |
+| `*Text*` | kursiv |
+| `__Text__` | unterstrichen (sparsam verwenden, sieht wie ein Link aus) |
+
+Die Zeichen stehen direkt am Text, ohne Leerzeichen dazwischen. HTML wie `<b>` wirkt nicht.
+
 Die Zähler „N Referenzen“ bei den Stationen und die Filter ergeben sich automatisch.
 
 **Welche Skill-Kennungen gibt es?** In `data/skills.js` steht vor jedem Skill der Schlüssel,
