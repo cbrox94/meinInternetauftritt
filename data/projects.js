@@ -47,9 +47,9 @@ const projects = [
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'jira', 'confluence']
     },
     {
-        id: 'rv-ki-und-daten',
+        id: 'rahmenvertrag-ki-projekte',
         station: 'adesso',
-        title: 'Rahmenvertrag KI & Daten: Vermittlung von Umsetzungspartnern für KI-Projekte',
+        title: 'Rahmenvertrag für KI-Projekte: Vermittlung von Umsetzungspartnern',
         from: '2024-06', to: '2026-09',
         context: 'Öffentliche Verwaltung, IT-Dienstleister mehrerer Länder',
         role: 'IT-Beratung & Business Analyse',
