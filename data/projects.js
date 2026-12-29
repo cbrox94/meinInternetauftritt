@@ -8,7 +8,7 @@
 
 const projects = [
     {
-        id: 'register-as-a-service',
+        id: 'online-register-plattform',
         station: 'adesso',
         title: 'Online-Register-Plattform als Register-as-a-Service für die öffentliche Verwaltung',
         from: '2026-06', to: '2026-09',
@@ -33,7 +33,7 @@ const projects = [
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'prompt', 'jira', 'confluence']
     },
     {
-        id: 'foerderverfahren',
+        id: 'fabi',
         station: 'adesso',
         title: 'Digitales Fachverfahren für die EU-Förderabwicklung',
         from: '2023-07', to: '2026-04',
@@ -47,17 +47,16 @@ const projects = [
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'jira', 'confluence']
     },
     {
-        id: 'ki-pilotprojekte',
+        id: 'rv-ki-und-daten',
         station: 'adesso',
-        title: 'KI-Pilotprojekte in der Verwaltung: Partnerauswahl und Steuerung',
+        title: 'Rahmenvertrag KI & Daten: adesso als Vermittler von Umsetzungspartnern für KI Projekte',
         from: '2024-06', to: '2026-09',
         context: 'Öffentliche Verwaltung, IT-Dienstleister mehrerer Länder',
-        role: 'PMO & Requirements Engineer',
-        summary: 'Behörden bei der Auswahl von Umsetzungspartnern für KI-Pilotprojekte unterstützt – von der Leistungsbeschreibung über die Marktsondierung bis zur Angebotsbewertung.',
-        situation: 'Über einen Rahmenvertrag sollen KI-Pilotprojekte in verschiedenen Verwaltungsbereichen umgesetzt werden, um Effizienz und Digitalisierung der öffentlichen Verwaltung voranzubringen. adesso vermittelt dafür geeignete Umsetzungspartner. Dabei müssen die Anforderungen und Erwartungen mehrerer Behörden sowie technische und rechtliche Rahmenbedingungen zusammengebracht werden.',
-        tasks: 'Mitarbeit an Leistungsbeschreibungen; Marktsondierung nach potenziellen Umsetzungspartnern; Einholen und systematisches Bewerten von Angeboten; Unterstützung der Behörden bei der Entscheidung für den geeignetsten Partner; Anforderungs- und Stakeholdermanagement über die beteiligten Behörden hinweg.',
-        result: 'Diverse KI-Projekte erfolgreich vermittelt und in die Umsetzung gebracht.',
-        team: 'Kleines Beratungsmandat mit 1–2 Beratern für die einzelnen Abrufe',
+        role: 'IT-Beratung & Business Analyse',
+        summary: 'Unterstüzung von Behörden bei der Auswahl von Umsetzungspartnern für KI-Projekte. Mitarbeit bei der Erstellung der Leistungsbeschreibung über die Marktsondierung bis zur Angebotsbewertung. Vertragserstellung Beauftragung der Dienstleister.',
+        situation: 'Über den Rahmenvertrag fungiert adesso als Vermittler für Umsetzungspartner für Behörden, die KI in ihrer Prozess integrieren wollen. Zunächst werden die Anforderungen und Erwartungen der Auftraggeber abgestimmt und adesso unterstützt bei der Finalisierung der Leistungsbeschreibung. Bei der Marktsondierung holt adesso Angebote von Dienstleistern ein, die sich potentiell als Umsetzungsparnter eignen. Anschließend unterstützt adesso bei der Bewertung der Angebote, Entscheidungsfindung und Beauftragung.',
+        tasks: 'Mitarbeit bei der Finalisierung der Leistungsbeschreibungen; Marktsondierung nach potenziellen Umsetzungspartnern; Einholen und systematisches Bewerten von Angeboten; Unterstützung der Behörden bei der Entscheidung für den geeignetsten Partner; Anforderungs- und Stakeholdermanagement über die beteiligten Behörden hinweg.',
+        result: 'Diverse KI-Projekte erfolgreich auf Pilot-Basis vermittelt: - Eine Umweltbehörde, die einen umfassenden Sachstand zur Umsetzung der 17 Globalen Nachhaltigkeitsziele (Sustainable Development Goals – SDGs) mittels KI erhoben und so aufbereitet hat, dass dieser als Grundlage dienen kann, eine Nachhaltigkeitsstrategie für das Land zu entwickeln. - Eine Bildungsbehörde, die bei der Korrektur von Landesweiten Lernstandserhebungen durch KI unterstützt wird. - Eine Baubehörde, die vor der Genehmigung von Bauanträgen Luftbilder mittels KI auf den Verdacht von Blindgängern aus dem zweiten Weltkrieg auswertet. - ...',
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop']
     },
     {
