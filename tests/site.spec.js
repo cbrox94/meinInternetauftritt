@@ -389,7 +389,7 @@ test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await expect(modal.locator('.card-details dt').first()).toBeVisible();
   // Jeder Text der Detailfelder ist ein eigener Absatz (Markierungen erscheinen nicht als Zeichen)
   const texts = [project.situation, project.tasks, project.result, project.team].flat().filter(Boolean);
-  await expect(modal.locator('.card-details dd p')).toHaveCount(texts.length);
+  await expect(modal.locator('.card-details dd p')).toHaveCount(texts.filter((t) => typeof t === 'string').length);
   await expect(modal.locator('.modal-tags li')).toHaveCount(project.skills.length);
   // Seite dahinter scrollt nicht mit
   await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
@@ -406,25 +406,28 @@ test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await expect(modal).toBeHidden();
 });
 
-test('Referenz-Details: Absätze und Markierungen (fett, kursiv, unterstrichen)', async ({ page }) => {
+test('Referenz-Details: Absätze, Aufzählung und Markierungen (fett, kursiv, unterstrichen)', async ({ page }) => {
   await openPage(page);
   await page.evaluate(() => {
     Object.assign(projects[0], {
       situation: ['Ein **fetter** Begriff', '*Once-Only*-konform und __wichtig__', '***beides***, *a **b** c*'],
       tasks: 'Bürger*innen und Kund*innen, 2 * 3 * 4, snake__case__name, <b>kein HTML</b>',
-      result: [],
-      team: ''
+      result: ['Beispiele:', { list: ['**Eins:** Text', 'Zwei'] }],
+      team: []
     });
     openDetails(projects[0].id);
   });
   const details = page.locator('#modal .card-details');
-  await expect(details.locator('dt')).toHaveText(['Ausgangslage', 'Aufgaben']);
+  await expect(details.locator('dt')).toHaveText(['Ausgangslage', 'Aufgaben', 'Ergebnis']);
+  const items = await details.locator('dd ul li').evaluateAll((els) => els.map((el) => el.innerHTML));
+  expect(items).toEqual(['<strong>Eins:</strong> Text', 'Zwei']);
   const html = await details.locator('dd p').evaluateAll((els) => els.map((el) => el.innerHTML));
   expect(html).toEqual([
     'Ein <strong>fetter</strong> Begriff',
     '<em>Once-Only</em>-konform und <u>wichtig</u>',
     '<strong><em>beides</em></strong>, <em>a <strong>b</strong> c</em>',
-    'Bürger*innen und Kund*innen, 2 * 3 * 4, snake__case__name, &lt;b&gt;kein HTML&lt;/b&gt;'
+    'Bürger*innen und Kund*innen, 2 * 3 * 4, snake__case__name, &lt;b&gt;kein HTML&lt;/b&gt;',
+    'Beispiele:'
   ]);
 });
 

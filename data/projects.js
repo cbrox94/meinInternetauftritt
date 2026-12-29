@@ -4,7 +4,7 @@
 // - skills: Keys aus skillsData (data/skills.js) – daraus berechnen sich alle Zähler und Filter
 // - Datumsformat 'YYYY-MM'; to: null = laufend
 // - situation, tasks, result, team sind optional (leere Felder werden nicht angezeigt);
-//   Text oder Liste ['Absatz 1', 'Absatz 2']; Markierungen: **fett**, *kursiv*, __unterstrichen__
+//   Text oder Liste ['Absatz 1', { list: ['Punkt 1', 'Punkt 2'] }]; Markierungen: **fett**, *kursiv*, __unterstrichen__
 
 const projects = [
     {
@@ -47,16 +47,35 @@ const projects = [
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'jira', 'confluence']
     },
     {
-        id: 'rv-ki-und-daten',
+        id: 'rahmenvertrag-ki-projekte',
         station: 'adesso',
-        title: 'Rahmenvertrag KI & Daten: adesso als Vermittler von Umsetzungspartnern für KI Projekte',
+        title: 'Rahmenvertrag für KI-Projekte: Vermittlung von Umsetzungspartnern',
         from: '2024-06', to: '2026-09',
         context: 'Öffentliche Verwaltung, IT-Dienstleister mehrerer Länder',
         role: 'IT-Beratung & Business Analyse',
-        summary: 'Unterstüzung von Behörden bei der Auswahl von Umsetzungspartnern für KI-Projekte. Mitarbeit bei der Erstellung der Leistungsbeschreibung über die Marktsondierung bis zur Angebotsbewertung. Vertragserstellung Beauftragung der Dienstleister.',
-        situation: 'Über den Rahmenvertrag fungiert adesso als Vermittler für Umsetzungspartner für Behörden, die KI in ihrer Prozess integrieren wollen. Zunächst werden die Anforderungen und Erwartungen der Auftraggeber abgestimmt und adesso unterstützt bei der Finalisierung der Leistungsbeschreibung. Bei der Marktsondierung holt adesso Angebote von Dienstleistern ein, die sich potentiell als Umsetzungsparnter eignen. Anschließend unterstützt adesso bei der Bewertung der Angebote, Entscheidungsfindung und Beauftragung.',
-        tasks: 'Mitarbeit bei der Finalisierung der Leistungsbeschreibungen; Marktsondierung nach potenziellen Umsetzungspartnern; Einholen und systematisches Bewerten von Angeboten; Unterstützung der Behörden bei der Entscheidung für den geeignetsten Partner; Anforderungs- und Stakeholdermanagement über die beteiligten Behörden hinweg.',
-        result: 'Diverse KI-Projekte erfolgreich auf Pilot-Basis vermittelt: - Eine Umweltbehörde, die einen umfassenden Sachstand zur Umsetzung der 17 Globalen Nachhaltigkeitsziele (Sustainable Development Goals – SDGs) mittels KI erhoben und so aufbereitet hat, dass dieser als Grundlage dienen kann, eine Nachhaltigkeitsstrategie für das Land zu entwickeln. - Eine Bildungsbehörde, die bei der Korrektur von Landesweiten Lernstandserhebungen durch KI unterstützt wird. - Eine Baubehörde, die vor der Genehmigung von Bauanträgen Luftbilder mittels KI auf den Verdacht von Blindgängern aus dem zweiten Weltkrieg auswertet. - ...',
+        summary: 'Behörden bei der Auswahl von Umsetzungspartnern für KI-Projekte unterstützt – von der Leistungsbeschreibung über Marktsondierung und Angebotsbewertung bis zur Beauftragung.',
+        situation: [
+            'Behörden, die KI in ihre Prozesse integrieren wollen, finden über den Rahmenvertrag geeignete Umsetzungspartner. adesso übernimmt dabei die Rolle des Vermittlers.',
+            'Zunächst werden Anforderungen und Erwartungen mit dem Auftraggeber abgestimmt und die Leistungsbeschreibung finalisiert. In der Marktsondierung holt adesso Angebote potenziell geeigneter Dienstleister ein und unterstützt anschließend bei Bewertung, Entscheidung und Beauftragung.'
+        ],
+        tasks: [
+            { list: [
+                'Mitarbeit an der Finalisierung der Leistungsbeschreibungen',
+                'Marktsondierung nach potenziellen Umsetzungspartnern',
+                'Einholen und systematisches Bewerten von Angeboten',
+                'Unterstützung der Behörden bei der Entscheidung für den geeignetsten Partner',
+                'Vertragserstellung und Beauftragung der Dienstleister',
+                'Anforderungs- und Stakeholdermanagement über die beteiligten Behörden hinweg'
+            ] }
+        ],
+        result: [
+            'Mehrere KI-Projekte erfolgreich auf Pilotbasis vermittelt, unter anderem für:',
+            { list: [
+                '**Umweltbehörde:** KI-gestützte Erhebung und Aufbereitung des Umsetzungsstands der 17 globalen Nachhaltigkeitsziele (Sustainable Development Goals, SDGs) – als Grundlage für eine Nachhaltigkeitsstrategie des Landes',
+                '**Bildungsbehörde:** KI-Unterstützung bei der Korrektur landesweiter Lernstandserhebungen',
+                '**Baubehörde:** KI-Auswertung von Luftbildern auf Verdacht auf Blindgänger aus dem Zweiten Weltkrieg, bevor Bauanträge genehmigt werden'
+            ] }
+        ],
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop']
     },
     {

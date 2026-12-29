@@ -1259,7 +1259,7 @@ button {
     color: var(--muted);
 }
 
-.card-details dd p + p {
+.card-details dd > * + * {
     margin-top: 10px;
 }
 

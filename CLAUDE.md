@@ -68,8 +68,8 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `o
 - `profile.hobbies[]`: `name`, `emoji`.
 - `projects[]`: `id` (eindeutig, kebab-case), `station` (id aus `profile.stations`), `title`,
   `from`, `to`, `context`, `role`, `summary`, optional `situation`, `tasks`, `result`, `team`,
-  `skills` (Keys aus `skillsData`). Die vier optionalen Felder sind Text oder Liste von Texten (= Absätze,
-  `paragraphs()`) und erlauben `**fett**`, `*kursiv*`, `__unterstrichen__` (`richText()`, erzeugt DOM-Knoten,
+  `skills` (Keys aus `skillsData`). Die vier optionalen Felder sind Text oder Liste aus Texten (= Absätze) und
+  `{ list: […] }` (= Aufzählung), siehe `paragraphs()`, und erlauben `**fett**`, `*kursiv*`, `__unterstrichen__` (`richText()`, erzeugt DOM-Knoten,
   kein HTML). In `summary`, `title` usw. gelten die Markierungen nicht.
 
 ## So funktioniert die Interaktion
