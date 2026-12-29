@@ -3,7 +3,8 @@
 // - station: id aus profile.stations
 // - skills: Keys aus skillsData (data/skills.js) – daraus berechnen sich alle Zähler und Filter
 // - Datumsformat 'YYYY-MM'; to: null = laufend
-// - situation, tasks, result, team sind optional (leere Felder werden nicht angezeigt)
+// - situation, tasks, result, team sind optional (leere Felder werden nicht angezeigt);
+//   Text oder Liste ['Absatz 1', 'Absatz 2']; Markierungen: **fett**, *kursiv*, __unterstrichen__
 
 const projects = [
     {

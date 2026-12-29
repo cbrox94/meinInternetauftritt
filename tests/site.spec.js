@@ -387,7 +387,9 @@ test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await expect(modal).toBeVisible();
   await expect(modal.locator('#modalTitle')).toHaveText(project.title);
   await expect(modal.locator('.card-details dt').first()).toBeVisible();
-  if (project.situation) await expect(modal.locator('.card-details')).toContainText(project.situation);
+  // Jeder Text der Detailfelder ist ein eigener Absatz (Markierungen erscheinen nicht als Zeichen)
+  const texts = [project.situation, project.tasks, project.result, project.team].flat().filter(Boolean);
+  await expect(modal.locator('.card-details dd p')).toHaveCount(texts.length);
   await expect(modal.locator('.modal-tags li')).toHaveCount(project.skills.length);
   // Seite dahinter scrollt nicht mit
   await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
@@ -402,6 +404,28 @@ test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await expect(modal).toBeVisible();
   await page.mouse.click(5, 5);
   await expect(modal).toBeHidden();
+});
+
+test('Referenz-Details: Absätze und Markierungen (fett, kursiv, unterstrichen)', async ({ page }) => {
+  await openPage(page);
+  await page.evaluate(() => {
+    Object.assign(projects[0], {
+      situation: ['Ein **fetter** Begriff', '*Once-Only*-konform und __wichtig__', '***beides***, *a **b** c*'],
+      tasks: 'Bürger*innen und Kund*innen, 2 * 3 * 4, snake__case__name, <b>kein HTML</b>',
+      result: [],
+      team: ''
+    });
+    openDetails(projects[0].id);
+  });
+  const details = page.locator('#modal .card-details');
+  await expect(details.locator('dt')).toHaveText(['Ausgangslage', 'Aufgaben']);
+  const html = await details.locator('dd p').evaluateAll((els) => els.map((el) => el.innerHTML));
+  expect(html).toEqual([
+    'Ein <strong>fetter</strong> Begriff',
+    '<em>Once-Only</em>-konform und <u>wichtig</u>',
+    '<strong><em>beides</em></strong>, <em>a <strong>b</strong> c</em>',
+    'Bürger*innen und Kund*innen, 2 * 3 * 4, snake__case__name, &lt;b&gt;kein HTML&lt;/b&gt;'
+  ]);
 });
 
 test('Skill-Fenster: Einträge der Grundlage springen an ihre Stelle auf der Seite', async ({ page }) => {

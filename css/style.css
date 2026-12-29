@@ -1245,7 +1245,7 @@ button {
 .card-details {
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr);
-    gap: 8px 16px;
+    gap: 18px 16px;
     padding-top: 18px;
     border-top: 1px solid var(--line-soft);
     font-size: 14px;
@@ -1257,6 +1257,15 @@ button {
 
 .card-details dd {
     color: var(--muted);
+}
+
+.card-details dd p + p {
+    margin-top: 10px;
+}
+
+.card-details strong {
+    font-weight: 600;
+    color: var(--ink);
 }
 
 .ref-empty {
@@ -1387,7 +1396,7 @@ button {
     }
 
     .card-details dd + dt {
-        margin-top: 8px;
+        margin-top: 16px;
     }
 }
 
