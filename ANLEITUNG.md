@@ -221,6 +221,18 @@ dazwischen steht ein Komma:
 | `*Text*` | kursiv |
 | `__Text__` | unterstrichen (sparsam verwenden, sieht wie ein Link aus) |
 
+Eine **Aufzählung** ist ein Eintrag `{ list: […] }` in derselben Liste; Markierungen gelten auch dort:
+
+```js
+        result: [
+            'Mehrere Projekte umgesetzt, zum Beispiel:',
+            { list: [
+                '**Erstes Beispiel:** kurze Beschreibung',
+                '**Zweites Beispiel:** kurze Beschreibung'
+            ] }
+        ],
+```
+
 Die Zeichen stehen direkt am Text, ohne Leerzeichen dazwischen. HTML wie `<b>` wirkt nicht.
 
 Die Zähler „N Referenzen“ bei den Stationen und die Filter ergeben sich automatisch.

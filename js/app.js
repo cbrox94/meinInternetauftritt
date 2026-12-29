@@ -412,9 +412,11 @@ function richText(text) {
     return nodes.filter(Boolean);
 }
 
-/** Einzelner Text oder Liste von Texten → je Text ein Absatz */
+/** Einzelner Text oder Liste: je Text ein Absatz, { list: […] } wird eine Aufzählung */
 function paragraphs(value) {
-    return [value].flat().map((text) => h('p', {}, richText(text)));
+    return [value].flat().map((entry) => entry.list
+        ? h('ul', { class: 'modal-bullets' }, entry.list.map((item) => h('li', {}, richText(item))))
+        : h('p', {}, richText(entry)));
 }
 
 // ==========================================================================
