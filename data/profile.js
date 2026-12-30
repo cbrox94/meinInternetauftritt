@@ -24,10 +24,11 @@ const profile = {
         {
             heading: 'Meine Kernkompetenzen:',
             list: [
-                'Anforderungen erheben, strukturieren und priorisieren',
-                'Geschäftsprozesse modellieren und optimieren',
-                'Prozesse automatisieren, auch unter dem Einsatz von KI.',
-                'Reporting, Dashboards & Datenanalysen'
+                'Anforderungen erheben, verstehen und in umsetzbare User Stories übersetzen',
+                'Bindeglied zwischen Fachbereich, Entwicklung und Dienstleistern',
+                'Prozesse modellieren, optimieren und digitalisieren',
+                'Automatisierung mit Power Automate und KI',
+                'Datenanalyse, Reporting und Dashboards'
             ]
         },
         'Wichtig ist mir außerdem gute Zusammenarbeit im Team. Ich baue gern (agile) Arbeitsweisen und Routinen in Teams auf. Ich bin überzeugt davon, dass klar definierte Verantwortlichkeiten und feste Routinen die Basis für ein gutes Miteinander sind.'

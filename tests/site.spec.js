@@ -597,7 +597,7 @@ test('Layout: nur ein Hauptbereich, Abschnitte in fester Reihenfolge, kein horiz
   await expect(page.locator('aside, .sidebar, .layout, details')).toHaveCount(0);
   await expect(page.locator('main')).toHaveCount(1);
 
-  const order = ['ueber-mich', 'stationen', 'zertifikate', 'ausbildung', 'referenzen', 'eigene-projekte', 'ausgleich'];
+  const order = ['ueber-mich', 'stationen', 'ausbildung', 'referenzen', 'zertifikate', 'eigene-projekte', 'ausgleich'];
   expect(await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id))).toEqual(order);
   // Abschnitte stehen untereinander (eine Spalte)
   const boxes = await page.locator('main > section').evaluateAll((els) => els.map((el) => {

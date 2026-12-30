@@ -104,6 +104,15 @@ const skillsData = {
             { type: 'training', title: 'Power BI Masterclass', company: 'Udemy', intensity: 3 }
         ]
     },
+    'excel': {
+        name: 'MS Excel',
+        category: 'data',
+        score: 2,
+        references: [
+            { type: 'job', title: 'IT Consultant', company: 'adesso SE', intensity: 1 },
+            { type: 'job', title: 'Werkstudent', company: 'Dataport AöR', intensity: 2 }
+        ]
+    },
     'zeitreihe': {
         name: 'Zeitreihenanalyse & Forecasting',
         label: 'Zeitreihen\u00ADanalyse & Forecasting',
@@ -238,6 +247,15 @@ const skillsData = {
         category: 'tech',
         score: 2,
         references: [
+            { type: 'job', title: 'Werkstudent', company: 'Dataport AöR', intensity: 2 }
+        ]
+    },
+    'mslists': {
+        name: 'MS Lists',
+        category: 'tech',
+        score: 2,
+        references: [
+            { type: 'job', title: 'IT Consultant', company: 'adesso SE', intensity: 1 },
             { type: 'job', title: 'Werkstudent', company: 'Dataport AöR', intensity: 2 }
         ]
     },
