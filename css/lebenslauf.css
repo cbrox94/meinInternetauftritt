@@ -1,0 +1,115 @@
+/* Druckvorlage für das Lebenslauf-PDF (A4) */
+:root {
+    --ink: #13221c;
+    --muted: #4a5c54;
+    --line: #dbe6e0;
+    --accent: #065f46;
+}
+
+@page {
+    size: A4;
+    margin: 16mm 18mm 18mm;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    max-width: 174mm;
+    margin: 0 auto;
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: var(--ink);
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+h1 {
+    font-size: 23pt;
+    line-height: 1.15;
+}
+
+h2 {
+    margin: 6.5mm 0 3mm;
+    padding-bottom: 1.2mm;
+    border-bottom: 1px solid var(--line);
+    font-size: 12pt;
+    color: var(--accent);
+    break-after: avoid;
+}
+
+h3 {
+    font-size: 9.5pt;
+    font-weight: 600;
+}
+
+section > p {
+    margin-bottom: 1.5mm;
+}
+
+ul {
+    margin-top: 0.8mm;
+    padding-left: 4mm;
+}
+
+li::marker {
+    color: var(--accent);
+}
+
+.cv-head {
+    min-height: 30mm;
+}
+
+.cv-head img {
+    float: right;
+    width: 28mm;
+    height: 28mm;
+    border-radius: 3mm;
+    object-fit: cover;
+    object-position: center top;
+    /* Ausschnitt auf das Gesicht: oben, rechts, unten, links in Prozent von Portrait.jpg (1080 × 1620) */
+    object-view-box: inset(25.3% 21.3% 37.7% 23.2%);
+}
+
+.cv-roles {
+    margin-top: 0.5mm;
+    font-size: 12pt;
+    color: var(--accent);
+}
+
+.cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 5mm;
+    margin-top: 2.5mm;
+}
+
+.cv-row {
+    display: grid;
+    grid-template-columns: 38mm minmax(0, 1fr);
+    gap: 4mm;
+    margin-bottom: 3.5mm;
+    break-inside: avoid;
+}
+
+.cv-row-slim {
+    margin-bottom: 1mm;
+}
+
+.cv-date,
+.cv-sub {
+    color: var(--muted);
+}
+
+@media screen {
+    body {
+        padding: 24px 16px;
+    }
+}

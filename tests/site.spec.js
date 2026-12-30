@@ -1,13 +1,14 @@
 // @ts-check
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { test, expect } = require('@playwright/test');
 
 const pageUrl = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 
 /** Lädt die Seite und sammelt JS-Fehler sowie fehlgeschlagene lokale Dateien. */
-async function openPage(page) {
+async function openPage(page, url = pageUrl) {
   const problems = [];
   page.on('pageerror', (err) => problems.push(`JS-Fehler: ${err.message}`));
   page.on('requestfailed', (req) => {
@@ -15,7 +16,7 @@ async function openPage(page) {
   });
   // Externe Ressourcen (Google Fonts) sind für die Tests irrelevant
   await page.route(/^https?:/, (route) => route.abort());
-  await page.goto(pageUrl);
+  await page.goto(url);
   return problems;
 }
 
@@ -37,14 +38,17 @@ test('Seite lädt ohne JS-Fehler und ohne fehlende Dateien', async ({ page }) =>
   expect(problems).toEqual([]);
 });
 
-test('Lebenslauf-PDF ist verlinkt und vorhanden', async ({ page }) => {
-  await openPage(page);
+test('Veröffentlichte Website: vollständig, Lebenslauf-PDF wird erzeugt und ist verlinkt', async ({ page }, testInfo) => {
+  const site = testInfo.outputPath('site');
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-site.js'), site]);
+  expect(await openPage(page, pathToFileURL(path.join(site, 'index.html')).href)).toEqual([]);
   const link = page.locator('a.cv-download');
   await expect(link).toHaveText('Lebenslauf (PDF)');
   await expect(link).toHaveAttribute('download', 'CV_Christoph_Broexkes.pdf');
   const href = await link.getAttribute('href');
-  expect(href).toBeTruthy();
-  expect(fs.existsSync(path.join(__dirname, '..', String(href)))).toBe(true);
+  const pdf = fs.readFileSync(path.join(site, String(href)));
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(pdf.length).toBeGreaterThan(50000);
 });
 
 test('Daten sind konsistent', async ({ page }) => {
@@ -643,4 +647,25 @@ test('Platzhalter-Wächter: data/projects.js enthält keine [Platzhalter]', asyn
     return found;
   });
   expect(placeholders).toEqual([]);
+});
+
+test('Lebenslauf-Vorlage: enthält Werdegang, Ausbildung, Referenzen und Zertifikate, aber keine privaten Angaben', async ({ page }) => {
+  const problems = [];
+  page.on('pageerror', (err) => problems.push(err.message));
+  await page.route(/^https?:/, (route) => route.abort());
+  await page.goto(pageUrl.replace('index.html', 'lebenslauf.html'));
+  const expected = await page.evaluate(() => [
+    profile.name,
+    ...profile.stations.map((s) => s.org), ...profile.studentJobs.map((j) => j.org),
+    ...profile.education.map((e) => e.degree), ...projects.map((p) => p.title),
+    ...profile.certificates.map((c) => c.name), ...profile.trainings.map((t) => t.name),
+    'Heinrich-Mann-Gymnasium'
+  ]);
+  const text = await page.locator('body').textContent();
+  await expect(page.locator('h2')).toHaveText(['Profil', 'Beruflicher Werdegang', 'Akademische Ausbildung', 'Schulbildung',
+    'Projekterfahrung', 'Praktische Erfahrungen', 'Zertifikate', 'Schulungen']);
+  expect(expected.filter((entry) => !text.includes(entry))).toEqual([]);
+  // Keine Telefonnummer, Straße oder Geburtsdatum
+  expect(text).not.toMatch(/\+49|\b01\d{2}[ /-]?\d{5,}|Straße \d|\b\d{2}\.\d{2}\.\d{4}\b/);
+  expect(problems).toEqual([]);
 });
