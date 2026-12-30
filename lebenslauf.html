@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Lebenslauf Christoph Bröxkes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/lebenslauf.css">
+</head>
+<body>
+    <!-- Druckvorlage für das Lebenslauf-PDF (npm run cv). Inhalte kommen aus data/*.js,
+         nur die Schulbildung steht fest hier. -->
+    <header class="cv-head" id="cvHead"></header>
+    <main>
+        <section id="cvProfile"><h2>Profil</h2></section>
+        <section id="cvJobs"><h2>Beruflicher Werdegang</h2></section>
+        <section id="cvProjects"><h2>Projekterfahrung</h2></section>
+        <section id="cvEducation"><h2>Akademische Ausbildung</h2></section>
+        <section id="cvStudentJobs"><h2>Praktische Erfahrungen</h2></section>
+        <section id="cvSkills"><h2>Skills</h2></section>
+        <section id="cvCertificates"><h2>Zertifikate</h2></section>
+        <section id="cvTrainings"><h2>Schulungen</h2></section>
+
+        <section id="cvSchool">
+            <h2>Schulbildung</h2>
+            <div class="cv-row">
+                <p class="cv-date">09/2011 – 06/2014</p>
+                <div>
+                    <h3>Wirtschaftsgymnasium, Berufskolleg an der Lindenstraße</h3>
+                    <p class="cv-sub">Köln</p>
+                    <ul>
+                        <li>Abiturnote: 2,4</li>
+                        <li>Leistungskurse: BWL &amp; Englisch</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="cv-row">
+                <p class="cv-date">09/2004 – 07/2011</p>
+                <div>
+                    <h3>Heinrich-Mann-Gymnasium</h3>
+                    <p class="cv-sub">Köln</p>
+                    <ul>
+                        <li>Auslandsschuljahr an der Pflugerville High School, Texas, USA (2010/11)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="data/profile.js"></script>
+    <script src="data/skills.js"></script>
+    <script src="data/projects.js"></script>
+    <script src="js/helpers.js"></script>
+    <script src="js/lebenslauf.js"></script>
+</body>
+</html>

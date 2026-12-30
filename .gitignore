@@ -1,5 +1,6 @@
 node_modules/
 test-results/
+build/
 playwright-report/
 .DS_Store
 Thumbs.db

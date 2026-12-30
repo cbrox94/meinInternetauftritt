@@ -1,4 +1,5 @@
 // Rendering und Interaktion der Seite.
+// Gemeinsame Helfer (h, formatMonth, formatRange): js/helpers.js
 // Daten: data/profile.js (profile), data/skills.js (skillsData, categories), data/projects.js (projects)
 
 // Zentraler Zustand der Referenz-Filter
@@ -9,17 +10,6 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // ==========================================================================
 // Reine Hilfsfunktionen
 // ==========================================================================
-
-/** '2026-10' → '10/2026' */
-function formatMonth(ym) {
-    const [year, month] = ym.split('-');
-    return `${month}/${year}`;
-}
-
-/** Zeitraum 'MM/JJJJ – MM/JJJJ' bzw. 'seit MM/JJJJ' */
-function formatRange(from, to) {
-    return to ? `${formatMonth(from)} – ${formatMonth(to)}` : `seit ${formatMonth(from)}`;
-}
 
 /** Zeitraum in Jahren 'JJJJ – JJJJ' (gleiches Jahr nur einmal) */
 function formatYears(from, to) {
@@ -64,21 +54,6 @@ function skillsForCategory(key) {
 // ==========================================================================
 // DOM-Helfer (Texte immer als Textknoten, nie per innerHTML)
 // ==========================================================================
-
-function h(tag, props = {}, ...children) {
-    const node = document.createElement(tag);
-    Object.entries(props).forEach(([key, value]) => {
-        if (value === null || value === undefined || value === false) return;
-        if (key === 'class') node.className = value;
-        else if (key === 'text') node.textContent = value;
-        else if (key === 'data') Object.assign(node.dataset, value);
-        else node.setAttribute(key, value === true ? '' : value);
-    });
-    children.flat(Infinity).forEach((child) => {
-        if (child !== null && child !== undefined && child !== false) node.append(child);
-    });
-    return node;
-}
 
 const $ = (selector) => document.querySelector(selector);
 

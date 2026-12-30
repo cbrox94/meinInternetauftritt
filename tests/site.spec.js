@@ -644,3 +644,22 @@ test('Platzhalter-Wächter: data/projects.js enthält keine [Platzhalter]', asyn
   });
   expect(placeholders).toEqual([]);
 });
+
+test('Lebenslauf-Vorlage: enthält alle Daten der Website und keine privaten Angaben', async ({ page }) => {
+  const problems = [];
+  page.on('pageerror', (err) => problems.push(err.message));
+  await page.route(/^https?:/, (route) => route.abort());
+  await page.goto(pageUrl.replace('index.html', 'lebenslauf.html'));
+  const expected = await page.evaluate(() => [
+    profile.name,
+    ...profile.stations.map((s) => s.org), ...profile.studentJobs.map((j) => j.org),
+    ...profile.education.map((e) => e.degree), ...projects.map((p) => p.title),
+    ...profile.certificates.map((c) => c.name), ...profile.trainings.map((t) => t.name),
+    ...Object.values(skillsData).map((s) => s.name), 'Heinrich-Mann-Gymnasium'
+  ]);
+  const text = await page.locator('body').textContent();
+  expect(expected.filter((entry) => !text.includes(entry))).toEqual([]);
+  // Keine Telefonnummer, Straße oder Geburtsdatum
+  expect(text).not.toMatch(/\+49|\b01\d{2}[ /-]?\d{5,}|Straße \d|\b\d{2}\.\d{2}\.\d{4}\b/);
+  expect(problems).toEqual([]);
+});

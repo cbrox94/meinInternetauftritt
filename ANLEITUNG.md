@@ -22,6 +22,7 @@ js/app.js             Programmlogik: liest die Daten und baut daraus die Seite
 portrait-freigestellt.webp   Bild auf der Startseite (freigestelltes Porträt, transparenter Hintergrund)
 Portrait.jpg          Originalfoto: kleines Bild in der Kopfleiste und Vorlage für das Startseitenbild
 CV_BroexkesC.pdf      Lebenslauf zum Download
+lebenslauf.html       Druckvorlage für den Lebenslauf aus den Website-Daten (Schulbildung steht fest darin)
 tests/site.spec.js    automatische Tests
 ```
 

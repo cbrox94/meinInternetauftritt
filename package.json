@@ -3,8 +3,9 @@
   "private": true,
   "description": "Persönliche Portfolio-Website von Christoph Bröxkes (statisch, GitHub Pages)",
   "scripts": {
-    "lint": "htmlhint index.html",
+    "lint": "htmlhint index.html lebenslauf.html",
     "test": "playwright test",
+    "cv": "node scripts/build-cv.js",
     "check": "npm run lint && npm test"
   },
   "devDependencies": {

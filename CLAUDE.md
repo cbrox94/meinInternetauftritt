@@ -37,6 +37,9 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 | `data/profile.js` | `profile`: Name, Rollen (`roles`), Ort, Bilder (`heroPhoto`, `photo`), Kontakt, Profiltext, Stationen, studentische Tätigkeiten, Ausbildung, Zertifikate, Schulungen, Eigene Projekte, Hobbies, Footer |
 | `data/skills.js` | `skillsData` (Skills mit `category`-Key und `score`), `categories` (Name, Farbe; Reihenfolge = Anzeige) |
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
+| `js/helpers.js` | Gemeinsame Helfer (`h()`, `formatMonth()`, `formatRange()`) für Website und Lebenslauf |
+| `lebenslauf.html`, `js/lebenslauf.js`, `css/lebenslauf.css` | Druckvorlage (A4) des Lebenslaufs aus `data/*.js`; nur die Schulbildung steht fest im HTML; keine privaten Angaben (Adresse, Telefon, Geburtsdatum) |
+| `scripts/build-cv.js` | `npm run cv` erzeugt daraus `build/CV_BroexkesC.pdf` (nicht eingecheckt; noch nicht mit dem Download-Link verbunden) |
 | `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
 | `portrait-freigestellt.webp` | Startseitenbild: `Portrait.jpg` freigestellt (WebP mit Alpha, BiRefNet-Portrait-Modell) |
 | `Portrait.jpg`, `CV_BroexkesC.pdf` | Porträt (Kopfleiste, Vorlage fürs Startseitenbild), Lebenslauf-Download |
@@ -44,7 +47,7 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 | `tests/site.spec.js` | Playwright-Tests (Desktop + Mobil) |
 
 Skripte werden als klassische `<script>`-Tags geladen (kein ES-Modul, kein Bundler), Reihenfolge:
-`data/profile.js`, `data/skills.js`, `data/projects.js`, `js/app.js`. Die Daten liegen als
+`data/profile.js`, `data/skills.js`, `data/projects.js`, `js/helpers.js`, `js/app.js`. Die Daten liegen als
 globale `const`. Es gibt **keine** `onclick`-Attribute: Interaktionen laufen über
 Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `open-details`, `open-skill`, `open-station`, `open-education`,
 `open-side-project`, `show-station-refs`, `jump-to`, `open-contact`, `close-modal`).
@@ -53,7 +56,7 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `o
 
 - Datumsformat überall `'YYYY-MM'`, `to: null` = laufend. Anzeigeformate („MM/JJJJ“,
   „seit MM/JJJJ“, „JJJJ – JJJJ“) erzeugen `formatMonth()`, `formatRange()`, `formatYears()` in
-  `js/app.js` – keine fertigen Datumsstrings in die Daten schreiben.
+  `js/helpers.js` bzw. `js/app.js` – keine fertigen Datumsstrings in die Daten schreiben.
 - `skillsData[key]`: `name`, `category` (Key aus `categories`), `score`, optional `label` mit
   weichem Trennzeichen `­` für lange Wörter, `references` (`type` job/edu/cert/training/hobby,
   `title`, `company`; erscheint im Skill-Fenster, `intensity` wird nicht angezeigt).
