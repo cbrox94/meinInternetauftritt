@@ -10,7 +10,7 @@ const projects = [
     {
         id: 'online-register-plattform',
         station: 'adesso',
-        title: 'Registermoderniserung: Online-Register-Plattform (ORP)',
+        title: 'Registermodernisierung: Online-Register-Plattform (ORP)',
         from: '2026-06', to: '2026-09',
         context: 'Öffentliche Verwaltung, zwei Landesbehörden',
         role: 'Requirements Engineering & Teilprojektleitung',
@@ -111,7 +111,7 @@ const projects = [
                 '**Weniger Handarbeit bei Rechnungen:** Fristen und Beträge werden automatisch erfasst, Rechnungen strukturiert abgelegt'
             ] }
         ],
-        skills: ['powerautomate', 'powerbi', 'kiautomation', 'prozessauto', 'reporting', 'sharepoint', 'prompt']
+        skills: ['powerautomate', 'powerbi', 'kiautomation', 'prozessauto', 'reporting', 'excel', 'sharepoint', 'mslists', 'prompt']
     },
     {
         id: 'ozg-reporting-nutzungsanalyse',

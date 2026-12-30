@@ -109,6 +109,7 @@ const skillsData = {
         category: 'data',
         score: 2,
         references: [
+            { type: 'job', title: 'IT Consultant', company: 'adesso SE', intensity: 1 },
             { type: 'job', title: 'Werkstudent', company: 'Dataport AöR', intensity: 2 }
         ]
     },
@@ -254,6 +255,7 @@ const skillsData = {
         category: 'tech',
         score: 2,
         references: [
+            { type: 'job', title: 'IT Consultant', company: 'adesso SE', intensity: 1 },
             { type: 'job', title: 'Werkstudent', company: 'Dataport AöR', intensity: 2 }
         ]
     },
