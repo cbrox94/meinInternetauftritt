@@ -388,7 +388,7 @@ test('Details einer Referenz öffnen sich in einem Modal', async ({ page }) => {
   await expect(modal.locator('#modalTitle')).toHaveText(project.title);
   await expect(modal.locator('.card-details dt').first()).toBeVisible();
   // Jeder Text der Detailfelder ist ein eigener Absatz (Markierungen erscheinen nicht als Zeichen)
-  const texts = [project.situation, project.tasks, project.result, project.team].flat().filter(Boolean);
+  const texts = [project.situation, project.tasks, project.result].flat().filter(Boolean);
   await expect(modal.locator('.card-details dd p')).toHaveCount(texts.filter((t) => typeof t === 'string').length);
   await expect(modal.locator('.modal-tags li')).toHaveCount(project.skills.length);
   // Seite dahinter scrollt nicht mit
@@ -412,8 +412,7 @@ test('Referenz-Details: Absätze, Aufzählung und Markierungen (fett, kursiv, un
     Object.assign(projects[0], {
       situation: ['Ein **fetter** Begriff', '*Once-Only*-konform und __wichtig__', '***beides***, *a **b** c*'],
       tasks: 'Bürger*innen und Kund*innen, 2 * 3 * 4, snake__case__name, <b>kein HTML</b>',
-      result: ['Beispiele:', { list: ['**Eins:** Text', 'Zwei'] }],
-      team: []
+      result: ['Beispiele:', { list: ['**Eins:** Text', 'Zwei'] }]
     });
     openDetails(projects[0].id);
   });

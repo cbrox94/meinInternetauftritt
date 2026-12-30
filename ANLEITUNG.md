@@ -187,7 +187,6 @@ das neueste Projekt zuerst.
         situation: 'Ausgangslage (optional, erscheint im Fenster „Details anzeigen“).',
         tasks: 'Meine Aufgaben (optional).',
         result: 'Ergebnis (optional).',
-        team: 'Team und Umfeld (optional).',
         skills: ['anforderungsmanagement', 'stakeholder', 'jira']
     },
 ```
@@ -201,10 +200,10 @@ das neueste Projekt zuerst.
 | `context` | ja | Branche / Umfeld (anonymisiert) |
 | `role` | ja | deine Rolle |
 | `summary` | ja | Kurzbeschreibung auf der Karte |
-| `situation`, `tasks`, `result`, `team` | nein | Details im Fenster „Details anzeigen“; weglassen oder `''` = nicht angezeigt |
+| `situation`, `tasks`, `result` | nein | Details im Fenster „Details anzeigen“; weglassen oder `''` = nicht angezeigt |
 | `skills` | ja | Liste von Skill-Kennungen aus `data/skills.js` (die Schlüssel in Anführungszeichen, z. B. `'python'`) |
 
-**Absätze und Formatierung** (nur in `situation`, `tasks`, `result`, `team`): Für mehrere Absätze statt
+**Absätze und Formatierung** (nur in `situation`, `tasks`, `result`): Für mehrere Absätze statt
 eines Textes eine Liste in eckigen Klammern schreiben – jeder Text in Anführungszeichen wird ein Absatz,
 dazwischen steht ein Komma:
 

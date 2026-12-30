@@ -242,6 +242,23 @@ const skillsData = {
             { type: 'job', title: 'Werkstudent', company: 'Cleverbridge AG', intensity: 2 }
         ]
     },
+    'powerautomate': {
+        name: 'Power Automate',
+        category: 'tech',
+        score: 3,
+        references: [
+            { type: 'job', title: 'IT Consultant', company: 'adesso SE', intensity: 3 }
+        ]
+    },
+    'kiautomation': {
+        name: 'KI-gestützte Automatisierung',
+        label: 'KI-gestützte Automati\u00ADsierung',
+        category: 'tech',
+        score: 2,
+        references: [
+            { type: 'job', title: 'IT Consultant', company: 'adesso SE', intensity: 2 }
+        ]
+    },
     'llm': {
         name: 'LLM-Training',
         category: 'tech',

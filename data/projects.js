@@ -3,7 +3,7 @@
 // - station: id aus profile.stations
 // - skills: Keys aus skillsData (data/skills.js) – daraus berechnen sich alle Zähler und Filter
 // - Datumsformat 'YYYY-MM'; to: null = laufend
-// - situation, tasks, result, team sind optional (leere Felder werden nicht angezeigt);
+// - situation, tasks, result sind optional (leere Felder werden nicht angezeigt);
 //   Text oder Liste ['Absatz 1', { list: ['Punkt 1', 'Punkt 2'] }]; Markierungen: **fett**, *kursiv*, __unterstrichen__
 
 const projects = [
@@ -40,10 +40,9 @@ const projects = [
         context: 'Öffentliche Verwaltung, Agrar- und Umweltförderung mehrerer Länder',
         role: 'Requirements Engineer & Business Analyst',
         summary: 'Die papierbasierte Antragsbearbeitung EU-geförderter Investitionsmaßnahmen durch ein agil entwickeltes Fachverfahren abgelöst – das Berechnungsmodell für ein Förderverfahren von Grund auf aufgebaut, heute live.',
-        situation: 'Anträge auf EU-geförderte Investitionsmaßnahmen im Bereich eines Landwirtschafts- und Umweltministeriums (zuständig für drei Länder) wurden papierbasiert bearbeitet. Ziel war eine Datenplattform für Antrags- und Finanzdaten mit E-Akte und Anbindung einer Online-Antragstellung. Entwickelt wurde agil gemeinsam mit Kammern und Landesbetrieben; den Betrieb übernimmt anschließend ein Landesbetrieb.',
+        situation: 'Anträge auf EU-geförderte Investitionsmaßnahmen im Bereich eines Landwirtschafts- und Umweltministeriums (zuständig für drei Länder) wurden papierbasiert bearbeitet. Ziel war eine Datenplattform für Antrags- und Finanzdaten mit E-Akte und Anbindung einer Online-Antragstellung. Entwickelt wurde agil gemeinsam mit Kammern und Landesbetrieben; den Betrieb übernimmt anschließend ein Landesbetrieb. Technisch basiert das Fachverfahren auf Spring Boot, Kotlin und Angular, mit Schnittstellen unter anderem für Anmeldung (OAuth), Stammdaten, Zahlungsverkehr und Druck.',
         tasks: 'Anforderungen erheben, analysieren und für die Entwicklung aufbereiten; Fachprozesse in BPMN modellieren; Abstimmung mit Fachstakeholdern und Entwicklungsteam; Moderation von Fachworkshops; Oberflächenentwürfe als Mockups. Schwerpunkt: Konzeption und Aufbau des Berechnungsmodells für ein spezifisches Förderverfahren.',
         result: 'Das Fachverfahren ist in Produktion. Das von Grund auf aufgebaute Berechnungsmodell ist live und wird in der Antragsbearbeitung eingesetzt.',
-        team: 'Agiles Team; Spring Boot, Kotlin, Angular; Schnittstellen u. a. für Anmeldung (OAuth), Stammdaten, Zahlungsverkehr und Druck',
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'jira', 'confluence']
     },
     {
@@ -82,10 +81,22 @@ const projects = [
         role: 'PMO-Unterstützung',
         summary: 'Das PMO eines Rahmenvertrags mit einem KPI-Dashboard, automatisierten Wochenberichten und einer KI-gestützten Postfachverarbeitung entlastet.',
         situation: 'Im Rahmenvertrag laufen zahlreiche Abrufe parallel durch unterschiedliche Phasen. Das PMO braucht einen aktuellen Überblick über Kennzahlen, Abrufe, Fristen und Rechnungen – für die interne Steuerung ebenso wie für den Endkunden. Wiederkehrende Kommunikation und Datenpflege sollten möglichst automatisch laufen.',
-        tasks: 'Power-BI-Dashboard mit allen relevanten KPIs aufgebaut: Umsatz, Anzahl der Abrufe, Netzwerkpflege und Status, welcher Abruf sich in welcher Phase befindet. Darauf aufbauend eine wöchentliche Reporting-Mail an den Endkunden als Power-Automate-Flow umgesetzt – mit fälligen und bald fälligen Rechnungen sowie dem Phasenstand aller Abrufe. Ein weiterer Flow erinnert interne Projektleitende wöchentlich an anstehende Deadlines und an fehlende Angaben in der Datenbasis (MS Lists / Excel). Zusätzlich ein Flow, der alle Mails im PMO-Postfach regelbasiert oder mittels KI kategorisiert und je nach Kategorie automatisch weiterverarbeitet.',
-        result: 'Zentrale KPI-Sicht für die Steuerung, wöchentliche Berichte für Endkunde und Projektleitende ohne manuellen Aufwand und ein Postfach, dessen Eingänge automatisch sortiert und teilweise direkt bearbeitet werden.',
-        team: 'PMO des Rahmenvertrags; Datenbasis in MS Lists und Excel',
-        skills: ['reporting', 'powerbi', 'prozessauto', 'prompt']
+        tasks: [
+            'Aufbau und Pflege eines **Power-BI-Dashboards**, das alle relevanten KPIs des Rahmenvertrags an einer Stelle bündelt: Umsatz, Anzahl der Abrufe, Netzwerkpflege und den Status, welcher Abruf sich in welcher Phase befindet.',
+            'Darauf aufbauend Automatisierung der wöchentlichen Kommunikation mit **Power Automate**. Ein Flow versendet eine Reporting-Mail an den Hauptvertragspartner und informiert über fällige und bald fällige Rechnungen, anstehende Deadlines für Zulieferungen und Bestätigungen sowie den aktuellen Status aller laufenden Abrufe. Ein weiterer Flow erinnert interne Projektleitende wöchentlich an anstehende Deadlines und an fehlende Angaben in der Datenbasis (MS Lists / Excel).',
+            'Zusätzlich Entwicklung eines Flows zur **KI-gestützten Postfachverarbeitung**: Eingehende Mails im PMO-Postfach werden zunächst regelbasiert kategorisiert. Greift keine Regel, übernimmt eine KI die Zuordnung. Je nach Kategorie folgt die passende Weiterverarbeitung. Bei eingehenden Rechnungen werden beispielsweise Fristen und Beträge automatisch extrahiert und in die Datenbasis eingepflegt, die Rechnung selbst wird in SharePoint abgelegt.'
+        ],
+        result: [
+            'Das PMO wurde von wiederkehrenden Aufgaben entlastet und arbeitet auf einer einheitlichen Datenbasis:',
+            { list: [
+                '**Transparenz:** zentrale Sicht auf Kennzahlen, Abrufe und Phasen für die Steuerung des Rahmenvertrags',
+                '**Automatisches Reporting:** wöchentlicher Bericht an den Hauptvertragspartner ohne manuellen Aufwand',
+                '**Verlässliche Fristen:** regelmäßige Erinnerungen an Deadlines und fehlende Angaben für alle Projektleitenden',
+                '**Entlastetes Postfach:** Mails werden automatisch kategorisiert und je nach Kategorie direkt weiterverarbeitet',
+                '**Weniger Handarbeit bei Rechnungen:** Fristen und Beträge werden automatisch erfasst, Rechnungen strukturiert abgelegt'
+            ] }
+        ],
+        skills: ['powerautomate', 'powerbi', 'kiautomation', 'prozessauto', 'reporting', 'sharepoint', 'prompt']
     },
     {
         id: 'ozg-reporting-nutzungsanalyse',
@@ -98,7 +109,6 @@ const projects = [
         situation: 'Das Programm bündelte die Umsetzung des Onlinezugangsgesetzes für vier Länder; bis Ende 2023 entstanden mehr als 450 Online-Dienste aus acht Themenfeldern. Steuerung und Gremien brauchten einen verlässlichen Überblick über den Fortschritt – und Erkenntnisse darüber, wie die Dienste tatsächlich genutzt werden.',
         tasks: 'Mitarbeit im Kompetenzteam Reporting des PMO; Fortschrittsreports für Gremien auf Managementebene; Evaluierung und Sicherung der Datenqualität auf SharePoint; Anbindung verschiedener Online-Dienste an Matomo Analytics und Auswertung des Nutzerverhaltens.',
         result: 'Für die angebundenen Online-Dienste wurde messbar, wie oft sie aufgerufen werden, wie lange Nutzende im Durchschnitt auf den einzelnen Seiten der Antragsstrecken verweilen und wie oft – und an welcher Stelle der Antragsstrecke genau – sie den Antrag vorzeitig abbrechen.',
-        team: 'PMO-Kompetenzteam Reporting',
         skills: ['reporting', 'matomo', 'sharepoint']
     }
 ];
