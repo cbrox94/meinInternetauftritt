@@ -33,16 +33,31 @@ const projects = [
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'prompt', 'jira', 'confluence']
     },
     {
-        id: 'fabi',
+        id: 'eu-foerderabwicklung',
         station: 'adesso',
         title: 'Digitales Fachverfahren für die EU-Förderabwicklung',
         from: '2023-07', to: '2026-04',
         context: 'Öffentliche Verwaltung, Agrar- und Umweltförderung mehrerer Länder',
         role: 'Requirements Engineer & Business Analyst',
-        summary: 'Die papierbasierte Antragsbearbeitung EU-geförderter Investitionsmaßnahmen durch ein agil entwickeltes Fachverfahren abgelöst – das Berechnungsmodell für ein Förderverfahren von Grund auf aufgebaut, heute live.',
-        situation: 'Anträge auf EU-geförderte Investitionsmaßnahmen im Bereich eines Landwirtschafts- und Umweltministeriums (zuständig für drei Länder) wurden papierbasiert bearbeitet. Ziel war eine Datenplattform für Antrags- und Finanzdaten mit E-Akte und Anbindung einer Online-Antragstellung. Entwickelt wurde agil gemeinsam mit Kammern und Landesbetrieben; den Betrieb übernimmt anschließend ein Landesbetrieb. Technisch basiert das Fachverfahren auf Spring Boot, Kotlin und Angular, mit Schnittstellen unter anderem für Anmeldung (OAuth), Stammdaten, Zahlungsverkehr und Druck.',
-        tasks: 'Anforderungen erheben, analysieren und für die Entwicklung aufbereiten; Fachprozesse in BPMN modellieren; Abstimmung mit Fachstakeholdern und Entwicklungsteam; Moderation von Fachworkshops; Oberflächenentwürfe als Mockups. Schwerpunkt: Konzeption und Aufbau des Berechnungsmodells für ein spezifisches Förderverfahren.',
-        result: 'Das Fachverfahren ist in Produktion. Das von Grund auf aufgebaute Berechnungsmodell ist live und wird in der Antragsbearbeitung eingesetzt.',
+        summary: 'Die Bearbeitung EU-geförderter Investitionsmaßnahmen auf Basis von Papier, Excel und Access schrittweise durch ein agil entwickeltes Fachverfahren abgelöst – eine Fördermaßnahme von der Konzeption bis zur Umsetzung begleitet, heute live.',
+        situation: [
+            'Anträge auf EU-geförderte Investitionsmaßnahmen im Bereich eines Landwirtschafts- und Umweltministeriums (zuständig für drei Länder) wurden papierbasiert oder in Excel- und Access-Lösungen bearbeitet.',
+            'Ziel war eine Software für die einheitliche Bearbeitung von Förderanträgen: mit revisionssicherer Verwaltungskontrolle, Berechnung der Fördersumme, Erstellung von Bewilligungsbescheiden und Auszahlungsmitteilungen sowie Anbindung von E-Akte und Online-Antragstellung.',
+            'Entwickelt wurde agil gemeinsam mit Kammern und Landesbetrieben als Auftraggebern; den Betrieb übernimmt anschließend ein Landesbetrieb. Technisch basiert das Fachverfahren auf Spring Boot, Kotlin und Angular, mit Schnittstellen unter anderem für Anmeldung (OAuth), Stammdaten, Zahlungsverkehr und Druck.'
+        ],
+        tasks: [
+            'Erhebung und Analyse der Anforderungen sowie deren Aufbereitung für die Entwicklung. Dazu gehörten die Modellierung der Fachprozesse in BPMN, die Moderation von Workshops, die Erstellung von Mockups in Balsamiq und die laufende Abstimmung mit Fachstakeholdern und Entwicklungsteam.',
+            '**Persönlicher Schwerpunkt:** Aufbau einer Fördermaßnahme von der Konzeption bis zur Umsetzung. Ende-zu-Ende-Digitalisierung von der Online-Antragstellung über die Verwaltungskontrolle und die Berechnung der Fördersumme bis zu Bescheiderstellung und Auszahlung.'
+        ],
+        result: [
+            'Das Fachverfahren ist in Produktion und löst die bisherige Bearbeitung mit Papier, Excel und Access schrittweise ab:',
+            { list: [
+                '**Durchgängig digital:** Die von mir begleitete Fördermaßnahme läuft Ende-zu-Ende im System, vom Online-Antrag bis zur Auszahlung',
+                '**Automatisierte Berechnung:** Das von Grund auf aufgebaute Berechnungsmodell ermittelt die Fördersumme und wird in der Antragsbearbeitung eingesetzt',
+                '**Revisionssichere Prüfung:** Die Verwaltungskontrolle wird einheitlich und nachvollziehbar im System dokumentiert',
+                '**Bescheide aus einem Guss:** Bewilligungsbescheide und Auszahlungsmitteilungen werden direkt im Fachverfahren erstellt'
+            ] }
+        ],
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'jira', 'confluence']
     },
     {
