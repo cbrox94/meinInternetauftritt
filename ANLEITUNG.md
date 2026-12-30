@@ -42,9 +42,9 @@ tests/site.spec.js    automatische Tests
 | Kopfleiste | Kleines Foto, Name, Lebenslauf (PDF), E-Mail, LinkedIn, GitHub – bleibt nach der Startseite beim Scrollen oben stehen | `profile.photo`, `profile.name`, `profile.cv`, `profile.contact` |
 | Über mich | Kurzbeschreibung, Skills: je Kategorie ein Balken, aufgeklappt die einzelnen Skills mit grünem Haken; Klick auf einen Skill öffnet ein Fenster, wo er angewendet wurde | `profile.intro`, `skillsData`, `categories`, `projects` |
 | Werdegang | Zeitleiste der Stationen (neueste oben) mit Zähler „N Referenzen“; studentische Tätigkeiten erst nach Klick auf „Studentische Tätigkeiten anzeigen“; Klick auf eine Station öffnet ein Fenster mit Details | `profile.stations`, `profile.studentJobs` |
-| Zertifikate & Schulungen | Zwei schlichte Listen untereinander, neueste zuerst | `profile.certificates`, `profile.trainings` |
 | Ausbildung | Zeitleiste wie beim Werdegang; Klick öffnet ein Fenster mit Details | `profile.education` |
 | Referenzen | Projektkarten, filterbar nach Station und Skill; „Details anzeigen“ öffnet ein Fenster (Modal) | `projects` |
+| Zertifikate & Schulungen | Zwei schlichte Listen untereinander, neueste zuerst | `profile.certificates`, `profile.trainings` |
 | Eigene Projekte | Schlichte Liste; Klick öffnet ein Fenster mit Details | `profile.sideProjects` |
 | Ausgleich, Footer | Kacheln mit Emoji je Hobby, Copyright | `profile.hobbies`, `profile.footer` |
 

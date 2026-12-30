@@ -13,8 +13,8 @@ mittiger Hauptbereich ohne Seitenleiste**, Abschnitte untereinander in dieser Re
 „Über mich“ (Profiltext, Skills), Werdegang (`#stationen`, dezente Zeitleiste: Datum | Punkt auf
 Linie | Titel + Firma, Ort | Kurzinfo; studentische Tätigkeiten – `student: true` und alle
 `studentJobs` – erst nach Klick auf „Studentische Tätigkeiten anzeigen“ in einer zweiten Zeitleiste),
-Zertifikate & Schulungen (zwei schlichte Listen untereinander, nach Datum), Ausbildung (Zeitleiste
-wie Werdegang), **Referenzen** (Projekte), Eigene Projekte (schlichte Liste), Ausgleich (Kacheln
+Ausbildung (Zeitleiste wie Werdegang), **Referenzen** (Projekte), Zertifikate & Schulungen (zwei
+schlichte Listen untereinander, nach Datum), Eigene Projekte (schlichte Liste), Ausgleich (Kacheln
 mit Emoji), Footer.
 
 Ein gemeinsames natives `<dialog id="modal">` (`openModal()` in `js/app.js`; ist es offen, wird
