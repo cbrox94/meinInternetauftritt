@@ -10,7 +10,7 @@ const projects = [
     {
         id: 'online-register-plattform',
         station: 'adesso',
-        title: 'Online-Register-Plattform als Register-as-a-Service für die öffentliche Verwaltung',
+        title: 'Registermoderniserung: Online-Register-Plattform (ORP)',
         from: '2026-06', to: '2026-09',
         context: 'Öffentliche Verwaltung, zwei Landesbehörden',
         role: 'Requirements Engineering & Teilprojektleitung',
