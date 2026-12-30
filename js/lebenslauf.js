@@ -49,12 +49,6 @@ fill('cvProjects', newestFirst(projects).map((p) => row(formatRange(p.from, p.to
 
 fill('cvEducation', newestFirst(profile.education).map((e) => row(formatRange(e.from, e.to), e.degree, e.school, bullets(e.highlights))));
 
-fill('cvSkills', Object.entries(categories).map(([key, category]) => h('div', { class: 'cv-row' },
-    h('p', { class: 'cv-label', text: category.name }),
-    h('p', { text: Object.values(skillsData).filter((s) => s.category === key)
-        .sort((a, b) => b.score - a.score).map((s) => s.name).join(' · ') })
-)));
-
 const dated = (list, issuer) => newestFirst(list, 'date').map((entry) => h('div', { class: 'cv-row cv-row-slim' },
     h('p', { class: 'cv-date', text: formatMonth(entry.date) }), h('p', { text: `${entry.name} (${entry[issuer]})` })));
 fill('cvCertificates', dated(profile.certificates, 'issuer'));

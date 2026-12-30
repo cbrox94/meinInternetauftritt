@@ -106,10 +106,6 @@ li::marker {
     color: var(--muted);
 }
 
-.cv-label {
-    font-weight: 600;
-}
-
 @media screen {
     body {
         padding: 24px 16px;

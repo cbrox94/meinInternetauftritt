@@ -38,7 +38,7 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 | `data/skills.js` | `skillsData` (Skills mit `category`-Key und `score`), `categories` (Name, Farbe; Reihenfolge = Anzeige) |
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
 | `js/helpers.js` | Gemeinsame Helfer (`h()`, `formatMonth()`, `formatRange()`) für Website und Lebenslauf |
-| `lebenslauf.html`, `js/lebenslauf.js`, `css/lebenslauf.css` | Druckvorlage (A4) des Lebenslaufs aus `data/*.js`; nur die Schulbildung steht fest im HTML; keine privaten Angaben (Adresse, Telefon, Geburtsdatum) |
+| `lebenslauf.html`, `js/lebenslauf.js`, `css/lebenslauf.css` | Druckvorlage (A4) des Lebenslaufs aus `data/profile.js` und `data/projects.js` (bewusst ohne Skills); nur die Schulbildung steht fest im HTML; keine privaten Angaben (Adresse, Telefon, Geburtsdatum) |
 | `scripts/build-cv.js` | `npm run cv` erzeugt daraus `build/CV_BroexkesC.pdf` (nicht eingecheckt; noch nicht mit dem Download-Link verbunden) |
 | `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
 | `portrait-freigestellt.webp` | Startseitenbild: `Portrait.jpg` freigestellt (WebP mit Alpha, BiRefNet-Portrait-Modell) |
