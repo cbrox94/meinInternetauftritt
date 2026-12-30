@@ -49,6 +49,14 @@ const skillsData = {
             { type: 'training', title: 'Business Process Model and Notation', company: 'adesso', intensity: 3 }
         ]
     },
+    'balsamiq': {
+        name: 'Balsamiq',
+        category: 'reqeng',
+        score: 2,
+        references: [
+            { type: 'job', title: 'IT Consultant', company: 'adesso SE', intensity: 2 }
+        ]
+    },
     'kontext': {
         name: 'Kontextmodellierung',
         label: 'Kontext\u00ADmodellierung',
