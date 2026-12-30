@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 Persönliche Portfolio-/Lebenslauf-Website von Christoph Bröxkes (IT Consultant).
-Statische Seite ohne Build-Schritt und ohne Framework, veröffentlicht über
-**GitHub Pages direkt vom Branch `main`** – alles, was auf `main` landet, ist sofort live.
+Statische Seite ohne Framework und Bundler, veröffentlicht über **GitHub Pages per GitHub Action**
+(`.github/workflows/ci.yml`, Pages-Quelle „GitHub Actions“): Jeder Push auf `main` wird geprüft, das
+Lebenslauf-PDF erzeugt und bei grünen Tests sofort veröffentlicht.
 
 Aufbau: oben eine bildschirmfüllende **Startseite** (Hero: dunkelgrüne Bühne mit Lichtschein,
 links großer Name, Rollen, Ort mit Stecknadel und zwei Buttons, rechts das freigestellte
@@ -39,10 +40,11 @@ Eine Pflegeanleitung für den Seitenbetreiber (ohne KI) steht in `ANLEITUNG.md` 
 | `data/projects.js` | `projects`: Referenzen mit Station und Skills |
 | `js/helpers.js` | Gemeinsame Helfer (`h()`, `formatMonth()`, `formatRange()`) für Website und Lebenslauf |
 | `lebenslauf.html`, `js/lebenslauf.js`, `css/lebenslauf.css` | Druckvorlage (A4) des Lebenslaufs aus `data/profile.js` und `data/projects.js` (bewusst ohne Skills); nur die Schulbildung steht fest im HTML; keine privaten Angaben (Adresse, Telefon, Geburtsdatum) |
-| `scripts/build-cv.js` | `npm run cv` erzeugt daraus `build/CV_BroexkesC.pdf` (nicht eingecheckt; noch nicht mit dem Download-Link verbunden) |
+| `scripts/build-cv.js` | `npm run cv` erzeugt daraus `build/CV_BroexkesC.pdf` (nie einchecken) |
+| `scripts/build-site.js` | `npm run build` stellt die veröffentlichte Website samt PDF in `build/site` zusammen; neue Dateien/Bilder in `FILES` eintragen |
 | `js/app.js` | Zustand, Rendering, Filterlogik, Skills, Animationen |
 | `portrait-freigestellt.webp` | Startseitenbild: `Portrait.jpg` freigestellt (WebP mit Alpha, BiRefNet-Portrait-Modell) |
-| `Portrait.jpg`, `CV_BroexkesC.pdf` | Porträt (Kopfleiste, Vorlage fürs Startseitenbild), Lebenslauf-Download |
+| `Portrait.jpg` | Porträt (Kopfleiste, Lebenslauf, Vorlage fürs Startseitenbild) |
 | `ANLEITUNG.md` | Pflegeanleitung für Menschen (Architektur, Einträge pflegen, veröffentlichen) |
 | `tests/site.spec.js` | Playwright-Tests (Desktop + Mobil) |
 
@@ -65,7 +67,6 @@ Event-Delegation mit `data-action="…"` (z. B. `pick-skill`, `pick-station`, `o
   `student: true` (aufklappbare Liste, bleibt filterbar; z. B. Dataport).
   `profile.studentJobs[]`: nicht filterbare studentische Tätigkeiten, gleiche Felder (ohne `badge`),
   immer in der aufklappbaren Liste. Ein Sprung aus dem Skill-Fenster dorthin klappt sie auf.
-  Inhalte stammen aus `CV_BroexkesC.pdf`.
 - `profile.education[]`: `id`, `degree`, `school`, `location`, `from`, `to`, optional `summary`, `highlights[]`.
 - `profile.sideProjects[]`: `id`, `title`, `description`, `tech[]`, optional `details[]`, `link` (`href`, `text`).
 - `profile.hobbies[]`: `name`, `emoji`.
@@ -110,7 +111,8 @@ bei langen Einzelwörtern `label` mit `­` ergänzen.
 **Neue Kategorie** → `categories` in `data/skills.js` und Farb-Token `--cat-<key>` in
 `css/style.css` ergänzen.
 
-**Lebenslauf-PDF ersetzen** → Dateiname `CV_BroexkesC.pdf` beibehalten (sonst `profile.cv` anpassen).
+**Lebenslauf-PDF** → entsteht automatisch aus den Daten; Aufbau in `lebenslauf.html`/`js/lebenslauf.js`.
+Lokal zeigt der Download-Link ins Leere, weil das PDF erst beim Veröffentlichen entsteht.
 
 ## Vertraulichkeit der Projekttexte
 
@@ -133,7 +135,7 @@ Scrollen, keine Platzhalter in `data/projects.js`. Neue Features bekommen einen 
 in `tests/site.spec.js`. Tests nie abschalten oder überspringen, um grün zu werden.
 
 Die gleiche Prüfung läuft als GitHub Action (`.github/workflows/ci.yml`) bei jedem Pull
-Request und Push auf `main`.
+Request und Push auf `main`; auf `main` folgt die Veröffentlichung (Job `deploy`).
 
 ## Konventionen
 
@@ -146,6 +148,6 @@ Request und Push auf `main`.
   `aria-pressed`/`aria-expanded`; Texte per `textContent`, nie ungeprüft per `innerHTML`.
 - Änderungen über einen eigenen Branch + Pull Request, nicht direkt auf `main` (geht sofort live).
 - Keine Build-Tools, Frameworks oder externen JS-Bibliotheken einführen, ohne nachzufragen.
-- Alle Dateien im Repository sind über die Website-URL öffentlich abrufbar –
+- Das Repository ist öffentlich, alle Dateien sind für jeden abrufbar –
   keine privaten Daten, Notizen oder Zugangsdaten committen.
 - Layout immer auch in der mobilen Ansicht prüfen.

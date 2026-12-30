@@ -9,8 +9,9 @@ ohne Programmierkenntnisse und ohne KI-Hilfe. Fast alles, was du pflegen willst,
 ## 1. Architektur auf einen Blick
 
 Die Seite ist eine **statische Website**: reine HTML-, CSS- und JavaScript-Dateien, ohne
-Datenbank, ohne Framework, ohne Build-Schritt. GitHub Pages veröffentlicht den Branch `main`
-direkt – was auf `main` liegt, ist nach ein bis zwei Minuten live.
+Datenbank, ohne Framework. Nach jeder Änderung auf `main` prüft GitHub die Seite automatisch, erzeugt daraus das
+Lebenslauf-PDF und veröffentlicht beides – nach wenigen Minuten ist die Änderung live. Schlagen die
+Tests fehl, bleibt die bisherige Version online.
 
 ```
 index.html            Gerüst der Seite (leere Bereiche mit IDs)
@@ -21,8 +22,8 @@ data/projects.js      DEINE INHALTE: Referenzen (Projekte)
 js/app.js             Programmlogik: liest die Daten und baut daraus die Seite
 portrait-freigestellt.webp   Bild auf der Startseite (freigestelltes Porträt, transparenter Hintergrund)
 Portrait.jpg          Originalfoto: kleines Bild in der Kopfleiste und Vorlage für das Startseitenbild
-CV_BroexkesC.pdf      Lebenslauf zum Download
 lebenslauf.html       Druckvorlage für den Lebenslauf aus den Website-Daten (Schulbildung steht fest darin)
+scripts/              erzeugt das Lebenslauf-PDF und stellt die Website zum Veröffentlichen zusammen
 tests/site.spec.js    automatische Tests
 ```
 
@@ -298,10 +299,16 @@ Alles in `data/profile.js`:
 - `footer`: Text in der Fußzeile
 - `contact`: E-Mail, LinkedIn- und GitHub-Adresse
 
-### 3.8 Lebenslauf-PDF ersetzen
+### 3.8 Lebenslauf-PDF
 
-Neue Datei unter **genau demselben Namen** `CV_BroexkesC.pdf` hochladen (alte überschreiben).
-Bei anderem Dateinamen in `data/profile.js` das Feld `cv.href` anpassen.
+Das PDF musst du **nicht** pflegen: Es entsteht bei jeder Veröffentlichung neu aus `data/profile.js` und
+`data/projects.js` (Profil, Werdegang, Ausbildung, Referenzen mit `summary`, Zertifikate, Schulungen).
+
+- Die **Schulbildung** steht fest in `lebenslauf.html`, ebenso die Reihenfolge der Abschnitte.
+- Adresse, Telefonnummer und Geburtsdatum gehören nicht hinein, das PDF ist öffentlich.
+- Vorschau auf dem eigenen Rechner: `npm run cv` erzeugt `build/CV_BroexkesC.pdf`. In der lokalen
+  Vorschau der Website führt der Download-Link ins Leere, das ist normal.
+- Neue Bilder für die Website zusätzlich in `scripts/build-site.js` bei `FILES` eintragen.
 
 ---
 
@@ -313,14 +320,14 @@ Bei anderem Dateinamen in `data/profile.js` das Feld `cv.href` anpassen.
 2. Auf das **Stift-Symbol** („Edit this file“) klicken und die Änderung vornehmen.
 3. Auf **„Commit changes…“** klicken.
 4. **„Create a new branch for this commit and start a pull request“** wählen
-   (nicht direkt auf `main`, denn `main` ist sofort live) und bestätigen.
+   (nicht direkt auf `main`, denn `main` wird automatisch veröffentlicht) und bestätigen.
 5. Im Pull Request laufen automatisch die Tests (Abschnitt „Checks“).
-   - **Grüner Haken:** auf „Merge pull request“ klicken – nach ein bis zwei Minuten ist die Änderung live.
+   - **Grüner Haken:** auf „Merge pull request“ klicken – nach wenigen Minuten ist die Änderung live.
    - **Rotes Kreuz:** auf „Details“ klicken. Meist ist es ein fehlendes Komma, ein
      Anführungszeichen, ein falsches Datumsformat oder eine Station bzw. ein Skill,
      den es nicht gibt. Im selben Branch korrigieren, die Tests laufen erneut.
 
-Bilder und PDFs lädst du über **„Add file“ → „Upload files“** hoch, ebenfalls mit neuem Branch.
+Bilder lädst du über **„Add file“ → „Upload files“** hoch, ebenfalls mit neuem Branch.
 
 ### Variante B: lokal auf dem Rechner
 
@@ -343,7 +350,7 @@ Anschließend auf GitHub den Pull Request öffnen und nach grünen Tests mergen.
 
 Die Tests laufen bei jedem Pull Request automatisch (Desktop- und Handy-Ansicht). Sie prüfen u. a.:
 
-- Die Seite lädt ohne Fehler, alle Bilder und das PDF sind vorhanden.
+- Die Seite lädt ohne Fehler, alle Bilder sind vorhanden, das Lebenslauf-PDF wird erzeugt.
 - Jede Referenz verweist auf eine existierende Station und existierende Skills.
 - Alle Datumsangaben haben das Format `JJJJ-MM`, Start liegt vor Ende.
 - Projekt-IDs sind eindeutig.
