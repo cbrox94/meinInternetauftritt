@@ -3,7 +3,7 @@
 // - station: id aus profile.stations
 // - skills: Keys aus skillsData (data/skills.js) – daraus berechnen sich alle Zähler und Filter
 // - Datumsformat 'YYYY-MM'; to: null = laufend
-// - situation, tasks, result, team sind optional (leere Felder werden nicht angezeigt);
+// - situation, tasks, result sind optional (leere Felder werden nicht angezeigt);
 //   Text oder Liste ['Absatz 1', { list: ['Punkt 1', 'Punkt 2'] }]; Markierungen: **fett**, *kursiv*, __unterstrichen__
 
 const projects = [
@@ -43,7 +43,6 @@ const projects = [
         situation: 'Anträge auf EU-geförderte Investitionsmaßnahmen im Bereich eines Landwirtschafts- und Umweltministeriums (zuständig für drei Länder) wurden papierbasiert bearbeitet. Ziel war eine Datenplattform für Antrags- und Finanzdaten mit E-Akte und Anbindung einer Online-Antragstellung. Entwickelt wurde agil gemeinsam mit Kammern und Landesbetrieben; den Betrieb übernimmt anschließend ein Landesbetrieb.',
         tasks: 'Anforderungen erheben, analysieren und für die Entwicklung aufbereiten; Fachprozesse in BPMN modellieren; Abstimmung mit Fachstakeholdern und Entwicklungsteam; Moderation von Fachworkshops; Oberflächenentwürfe als Mockups. Schwerpunkt: Konzeption und Aufbau des Berechnungsmodells für ein spezifisches Förderverfahren.',
         result: 'Das Fachverfahren ist in Produktion. Das von Grund auf aufgebaute Berechnungsmodell ist live und wird in der Antragsbearbeitung eingesetzt.',
-        team: 'Agiles Team; Spring Boot, Kotlin, Angular; Schnittstellen u. a. für Anmeldung (OAuth), Stammdaten, Zahlungsverkehr und Druck',
         skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'jira', 'confluence']
     },
     {
@@ -81,7 +80,7 @@ const projects = [
         context: 'Öffentliche Verwaltung, Rahmenvertrag für KI-Projekte',
         role: 'PMO-Unterstützung',
         summary: 'Das PMO eines Rahmenvertrags mit einem KPI-Dashboard, automatisierten Wochenberichten und einer KI-gestützten Postfachverarbeitung entlastet.',
-        situation: 'Im Rahmenvertrag laufen zahlreiche Abrufe parallel durch unterschiedliche Phasen. Das PMO braucht einen aktuellen Überblick über Kennzahlen, Abrufe, Fristen und Rechnungen – für die interne Steuerung ebenso wie für den Hauptvertragspartner. Wiederkehrende Kommunikation und Datenpflege sollten möglichst automatisch laufen.',
+        situation: 'Im Rahmenvertrag laufen zahlreiche Abrufe parallel durch unterschiedliche Phasen. Das PMO braucht einen aktuellen Überblick über Kennzahlen, Abrufe, Fristen und Rechnungen – für die interne Steuerung ebenso wie für den Endkunden. Wiederkehrende Kommunikation und Datenpflege sollten möglichst automatisch laufen.',
         tasks: [
             'Aufbau und Pflege eines **Power-BI-Dashboards**, das alle relevanten KPIs des Rahmenvertrags an einer Stelle bündelt: Umsatz, Anzahl der Abrufe, Netzwerkpflege und den Status, welcher Abruf sich in welcher Phase befindet.',
             'Darauf aufbauend Automatisierung der wöchentlichen Kommunikation mit **Power Automate**. Ein Flow versendet eine Reporting-Mail an den Hauptvertragspartner und informiert über fällige und bald fällige Rechnungen, anstehende Deadlines für Zulieferungen und Bestätigungen sowie den aktuellen Status aller laufenden Abrufe. Ein weiterer Flow erinnert interne Projektleitende wöchentlich an anstehende Deadlines und an fehlende Angaben in der Datenbasis (MS Lists / Excel).',
@@ -97,7 +96,6 @@ const projects = [
                 '**Weniger Handarbeit bei Rechnungen:** Fristen und Beträge werden automatisch erfasst, Rechnungen strukturiert abgelegt'
             ] }
         ],
-        team: 'PMO des Rahmenvertrags; Datenbasis in MS Lists und Excel',
         skills: ['powerautomate', 'powerbi', 'kiautomation', 'prozessauto', 'reporting', 'sharepoint', 'prompt']
     },
     {
@@ -111,7 +109,6 @@ const projects = [
         situation: 'Das Programm bündelte die Umsetzung des Onlinezugangsgesetzes für vier Länder; bis Ende 2023 entstanden mehr als 450 Online-Dienste aus acht Themenfeldern. Steuerung und Gremien brauchten einen verlässlichen Überblick über den Fortschritt – und Erkenntnisse darüber, wie die Dienste tatsächlich genutzt werden.',
         tasks: 'Mitarbeit im Kompetenzteam Reporting des PMO; Fortschrittsreports für Gremien auf Managementebene; Evaluierung und Sicherung der Datenqualität auf SharePoint; Anbindung verschiedener Online-Dienste an Matomo Analytics und Auswertung des Nutzerverhaltens.',
         result: 'Für die angebundenen Online-Dienste wurde messbar, wie oft sie aufgerufen werden, wie lange Nutzende im Durchschnitt auf den einzelnen Seiten der Antragsstrecken verweilen und wie oft – und an welcher Stelle der Antragsstrecke genau – sie den Antrag vorzeitig abbrechen.',
-        team: 'PMO-Kompetenzteam Reporting',
         skills: ['reporting', 'matomo', 'sharepoint']
     }
 ];

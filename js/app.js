@@ -384,8 +384,7 @@ function projectDetails(project) {
     return [
         ['Ausgangslage', project.situation],
         ['Aufgaben', project.tasks],
-        ['Ergebnis', project.result],
-        ['Team', project.team]
+        ['Ergebnis', project.result]
     ].filter(([, value]) => value && value.length);
 }
 
