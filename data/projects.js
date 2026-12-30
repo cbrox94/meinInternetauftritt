@@ -56,12 +56,12 @@ const projects = [
         summary: 'Behörden bei der Auswahl von Umsetzungspartnern für KI-Projekte unterstützt – von der Leistungsbeschreibung über Marktsondierung und Angebotsbewertung bis zur Beauftragung.',
         situation: [
             'Behörden, die KI in ihre Prozesse integrieren wollen, finden über den Rahmenvertrag geeignete Umsetzungspartner. adesso übernimmt dabei die Rolle des Vermittlers und beauftragt die Dienstleister.',
-            'Zunächst werden Anforderungen und Erwartungen mit dem Auftraggeber abgestimmt und die Leistungsbeschreibung finalisiert. In der Marktsondierung holt adesso Angebote potenziell geeigneter Dienstleister ein und unterstützt anschließend bei Bewertung, Entscheidung. Schließlich übernimmt adesso auch die Beauftragung der Dienstleister.'
+            'Zunächst werden Anforderungen und Erwartungen mit dem Auftraggeber abgestimmt und die Leistungsbeschreibung finalisiert. In der Marktsondierung holt adesso Angebote potenziell geeigneter Dienstleister ein und unterstützt anschließend bei Bewertung und Entscheidung. Schließlich übernimmt adesso auch die Beauftragung der Dienstleister.'
         ],
         tasks: [
-                'Begleitung der Behörden durch den gesamten Prozess, von der Anforderungsklärung bis zur Beauftragung. Am Anfang stand die gemeinsame Schärfung des Vorhabens: Anforderungen und Erwartungen aufnehmen, offene Punkte klären und die Leistungsbeschreibung so finalisieren, dass Dienstleister darauf ein belastbares Angebot abgeben können.'
-                'Auf dieser Grundlage folgten die Marktsondierung nach passenden Umsetzungspartnern und das Einholen der Angebote. Für den Vergleich wurde eine Bewertungsmatrix erstellt und die Angebote damit systematisch und nachvollziehbar bewertet. So hatten die Behörden eine fundierte Grundlage, um sich für den geeignetsten Partner zu entscheiden.'
-                'Übernahme der Vertragserstellung und der Beauftragung der Dienstleister nach der finalen Entscheidung. Über alle Phasen hinweg gehörte das Anforderungs- und Stakeholdermanagement zwischen Behörden und Dienstleistern dazu.'
+            'Begleitung der Behörden durch den gesamten Prozess, von der Anforderungsklärung bis zur Beauftragung. Am Anfang stand die gemeinsame Schärfung des Vorhabens: Anforderungen und Erwartungen aufnehmen, offene Punkte klären und die Leistungsbeschreibung so finalisieren, dass Dienstleister darauf ein belastbares Angebot abgeben können.',
+            'Auf dieser Grundlage folgten die Marktsondierung nach passenden Umsetzungspartnern und das Einholen der Angebote. Für den Vergleich wurde eine Bewertungsmatrix erstellt und die Angebote damit systematisch und nachvollziehbar bewertet. So hatten die Behörden eine fundierte Grundlage, um sich für den geeignetsten Partner zu entscheiden.',
+            'Übernahme der Vertragserstellung und der Beauftragung der Dienstleister nach der finalen Entscheidung. Über alle Phasen hinweg gehörte das Anforderungs- und Stakeholdermanagement zwischen Behörden und Dienstleistern dazu.'
         ],
         result: [
             'Mehrere KI-Projekte erfolgreich auf Pilotbasis vermittelt, unter anderem für:',
