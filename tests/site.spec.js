@@ -658,8 +658,8 @@ test('Lebenslauf-Vorlage: enthält Werdegang, Ausbildung, Referenzen und Zertifi
     'Heinrich-Mann-Gymnasium'
   ]);
   const text = await page.locator('body').textContent();
-  await expect(page.locator('h2')).toHaveText(['Profil', 'Beruflicher Werdegang', 'Akademische Ausbildung', 'Projekterfahrung',
-    'Praktische Erfahrungen', 'Zertifikate', 'Schulungen', 'Schulbildung']);
+  await expect(page.locator('h2')).toHaveText(['Profil', 'Beruflicher Werdegang', 'Akademische Ausbildung', 'Schulbildung',
+    'Projekterfahrung', 'Praktische Erfahrungen', 'Zertifikate', 'Schulungen']);
   expect(expected.filter((entry) => !text.includes(entry))).toEqual([]);
   // Keine Telefonnummer, Straße oder Geburtsdatum
   expect(text).not.toMatch(/\+49|\b01\d{2}[ /-]?\d{5,}|Straße \d|\b\d{2}\.\d{2}\.\d{4}\b/);

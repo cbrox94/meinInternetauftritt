@@ -74,6 +74,8 @@ li::marker {
     border-radius: 3mm;
     object-fit: cover;
     object-position: center top;
+    /* Ausschnitt auf das Gesicht: oben, rechts, unten, links in Prozent von Portrait.jpg (1080 × 1620) */
+    object-view-box: inset(25.3% 21.3% 37.7% 23.2%);
 }
 
 .cv-roles {
