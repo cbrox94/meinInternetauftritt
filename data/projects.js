@@ -58,7 +58,7 @@ const projects = [
                 '**Bescheide aus einem Guss:** Bewilligungsbescheide und Auszahlungsmitteilungen werden direkt im Fachverfahren erstellt'
             ] }
         ],
-        skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'jira', 'confluence']
+        skills: ['anforderungsmanagement', 'stakeholder', 'workshop', 'bpmn', 'balsamiq', 'jira', 'confluence']
     },
     {
         id: 'rahmenvertrag-ki-projekte',
